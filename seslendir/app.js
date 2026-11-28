@@ -15,8 +15,8 @@
   const $ = id => document.getElementById(id);
 
   const el = {
-    uyg: $('uyg'), metin: $('metin'), okuma: $('okuma'), ozet: $('ozet'), bosYardim: $('bosYardim'),
-    yapistir: $('yapistir'), temizle: $('temizle'), ornek: $('ornek'), duzenle: $('duzenle'),
+    uyg: $('uyg'), metin: $('metin'), okuma: $('okuma'), ozet: $('ozet'),
+    yapistir: $('yapistir'), temizle: $('temizle'), duzenle: $('duzenle'),
     dosyaAc: $('dosyaAc'), dosya: $('dosya'),
     yer: $('yer'), yerYazi: $('yerYazi'), kalan: $('kalan'),
     hiz: $('hiz'), hizYazi: $('hizYazi'), geri: $('geri'), oynat: $('oynat'), ileri: $('ileri'), bastan: $('bastan'),
@@ -32,9 +32,6 @@
 
   const HIZLAR = [0.8, 0.9, 1, 1.1, 1.25, 1.5];
   const PARCA_SINIRI = 280;
-  const ORNEK = 'Merhaba. Bu uygulama, yazdığınız ya da yapıştırdığınız metni sizin için sesli okur.\n\n' +
-    'Okuma sırasında o an söylenen cümle işaretlenir; başka bir cümleye dokunarak okumayı oradan sürdürebilirsiniz. ' +
-    'Hızı alttaki düğmeden değiştirebilir, dilediğiniz yerde duraklatabilirsiniz.';
   const DENEME = 'Merhaba. Metinlerinizi bu sesle okuyacağım.';
 
   /* ---------- Depo ---------- */
@@ -996,7 +993,6 @@
     el.hizYazi.textContent = hizYazisi(ayar.hiz);
     el.hiz.setAttribute('aria-label', 'Okuma hızı ' + hizYazisi(ayar.hiz) + '. Değiştirmek için basın.');
     el.temizle.hidden = !dolu;
-    el.bosYardim.hidden = dolu;
 
     const gezilir = S.dinle && n > 0;
     el.geri.disabled = !gezilir || S.i === 0;
@@ -1680,7 +1676,6 @@
   el.dosyaAc.addEventListener('click', () => el.dosya.click());
   el.dosya.addEventListener('change', dosyaSecildi);
   el.temizle.addEventListener('click', temizle);
-  el.ornek.addEventListener('click', () => metniKoy(ORNEK));
 
   el.hiz.addEventListener('click', () => {
     ayar.hiz = HIZLAR[(HIZLAR.indexOf(ayar.hiz) + 1) % HIZLAR.length];

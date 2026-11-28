@@ -219,7 +219,6 @@ button { background: none; border: 0; padding: 0; cursor: pointer; text-align: i
 .kagit textarea::placeholder { color: var(--silik); opacity: 1; }
 .kagit textarea:focus { outline: none; }
 
-.bos-yardim { position: absolute; left: 16px; top: 52px; }
 
 .okuma {
   overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
@@ -240,8 +239,7 @@ button { background: none; border: 0; padding: 0; cursor: pointer; text-align: i
 @media (hover: hover) { .okuma span:not(.simdi):hover { color: var(--vurgu-acik); } }
 
 .uyg[data-gorunum="duzen"] .okuma,
-.uyg[data-gorunum="dinle"] .kagit textarea,
-.uyg[data-gorunum="dinle"] .bos-yardim { display: none; }
+.uyg[data-gorunum="dinle"] .kagit textarea { display: none; }
 
 .uyari-kutu {
   margin-top: 10px; padding: 10px 12px;
@@ -499,7 +497,6 @@ input[type="range"]:disabled::-moz-range-thumb { visibility: hidden; }
   .ust { padding-top: 30px; padding-bottom: 14px; }
   .ust h1 { font-size: 1.875rem; }
   .kagit textarea, .okuma { padding: 22px 26px 26px; font-size: 1.125rem; line-height: 1.7; }
-  .bos-yardim { left: 26px; top: 60px; }
   .kumanda { padding-top: 16px; padding-bottom: 22px; }
   .tuslar { gap: 18px; padding: 10px 0 8px; max-width: 460px; margin: 0 auto; }
   .pencere { margin: auto; border-bottom: 1px solid var(--cizgi); border-radius: 14px; }

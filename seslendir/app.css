@@ -455,6 +455,29 @@ input[type="range"]:disabled::-moz-range-thumb { visibility: hidden; }
 .durum[data-tur="ok"] { color: var(--vurgu-acik); }
 .durum[data-tur="hata"] { color: var(--uyari); }
 
+/* ---------- Dışa aktarma ---------- */
+
+.ust-disa { min-height: 36px; }
+@media (max-width: 374px) {
+  .ust-disa { padding: 0 10px; gap: 0; }
+  .ust-disa span { display: none; }
+  .ust-disa .ikon { width: 18px; height: 18px; }
+}
+.disa .dugme-ana { background: var(--vurgu); border-color: var(--vurgu); color: var(--vurgu-yazi); font-weight: 600; }
+.disa .dugme-ana:hover { background: var(--vurgu-acik); border-color: var(--vurgu-acik); }
+.disa .dugme-ana .ikon { color: currentColor; }
+.disa .dugme:disabled { opacity: 0.45; cursor: default; }
+.disa-bilgi { display: grid; gap: 6px; font-size: 0.875rem; color: var(--soluk); }
+.disa-bilgi b { font-weight: 500; color: var(--yazi); }
+.disa-bilgi .ad { overflow-wrap: anywhere; }
+.disa-cubuk { height: 6px; margin-top: 4px; border-radius: 3px; background: var(--yuzey2); overflow: hidden; }
+.disa-cubuk i { display: block; height: 100%; border-radius: 3px; background: var(--vurgu); transition: width 0.3s; }
+.disa-durum { margin-top: 10px; font-size: 0.875rem; color: var(--soluk); font-variant-numeric: tabular-nums; }
+.disa-durum b { color: var(--yazi); font-weight: 500; }
+.disa-hata { margin-top: 10px; font-size: 0.875rem; color: var(--uyari); }
+.disa audio { display: block; width: 100%; margin-top: 12px; }
+.disa .ses-sec.kilitli { opacity: 0.55; cursor: default; }
+
 /* ---------- Bildirim ---------- */
 
 .bildirim {

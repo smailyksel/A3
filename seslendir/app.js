@@ -27,6 +27,7 @@
     azureAnahtar: $('azureAnahtar'), azureBolge: $('azureBolge'), azureGoster: $('azureGoster'),
     azureKaydet: $('azureKaydet'), azureKaldir: $('azureKaldir'), azureDurum: $('azureDurum'),
     bildirim: $('bildirim'),
+    disaAc: $('disaAc'), disaPencere: $('disaPencere'), disaKapat: $('disaKapat'), disaGovde: $('disaGovde'),
   };
 
   const HIZLAR = [0.8, 0.9, 1, 1.1, 1.25, 1.5];
@@ -1300,6 +1301,347 @@
     bildir('Metin silindi.', { ad: 'Geri al', is: () => metniKoy(onceki) });
   }
 
+  /* ---------- Dışa aktarma (MP3) ---------- */
+
+  // Metnin tamamı seçilen Azure sesiyle tek bir MP3 dosyasına dönüştürülür.
+  // Metin 2.000 harflik paketler halinde sırayla istenir, gelen MP3 parçaları
+  // uç uca eklenir; paragraf aralarına kısa bir duraklama konur ve seçili okuma
+  // hızı dosyaya işlenir. İş yarıda kalırsa (iptal, bağlantı ya da kota hatası)
+  // hazır paketler saklanır ve kalan yerden sürdürülür. Cihazın kendi sesi
+  // dosyaya kaydedilemez; tarayıcılar o sesi uygulamaya vermez.
+  const DISA_SINIR = 2000;
+  const D = {
+    ses: '',          // seçilen Azure sesinin adı
+    anahtar: '',      // hazır paketlerin üretildiği metin, ses ve hız
+    paketler: [],     // [{ ogeler: [{ soz, par }], toplam }]
+    parcalar: [],     // gelen ve ayıklanmış MP3 parçaları: { veri, ornek, hz }
+    durum: 'bos',     // bos | calisiyor | bitti | hata
+    hata: '',
+    iptal: null,      // sürmekte olan işin AbortController'ı
+    dosya: null,      // { blob, ad, sure, url }
+    kilit: null,      // ekranı açık tutma kilidi
+  };
+
+  const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ESC[c]);
+  const boyutYazisi = b => (b < 1048576 ? Math.max(1, Math.round(b / 1024)) + ' KB' : (b / 1048576).toLocaleString('tr-TR', { maximumFractionDigits: 1 }) + ' MB');
+  function sureTam(sn) {
+    sn = Math.round(sn);
+    const sa = Math.floor(sn / 3600), dk = Math.floor((sn % 3600) / 60), s = sn % 60;
+    return (sa ? sa + ' sa ' : '') + (sa || dk ? dk + ' dk ' : '') + s + ' sn';
+  }
+
+  function disaSesleri() { return azureSesleri(); }
+  function disaSesi() {
+    const l = disaSesleri();
+    if (D.ses && l.some(v => v.azureAd === D.ses)) return D.ses;
+    if (secili && secili.bulut && l.some(v => v.azureAd === secili.azureAd)) return secili.azureAd;
+    const kadin = l.find(v => v.cinsiyet === 'Female');
+    return (kadin || l[0] || {}).azureAd || '';
+  }
+  const disaAnahtari = () => disaSesi() + '|' + ayar.hiz + '|' + S.kaynak;
+
+  // Cümle parçaları paketlere toplanır; paket mümkünse paragraf sonunda kapanır.
+  function disaPaketleri() {
+    const paketler = [];
+    let p = null;
+    S.parcalar.forEach((x, i) => {
+      const yeniPar = p && x.par !== S.parcalar[i - 1].par;
+      if (!p || p.toplam + 1 + x.soz.length > DISA_SINIR || (yeniPar && p.toplam >= DISA_SINIR * 0.6)) {
+        p = { ogeler: [], toplam: 0 };
+        paketler.push(p);
+      }
+      p.ogeler.push({ soz: x.soz, par: x.par });
+      p.toplam += x.soz.length + 1;
+    });
+    return paketler;
+  }
+
+  function disaSsml(p, ses) {
+    let govde = '';
+    p.ogeler.forEach((o, k) => {
+      if (k) govde += o.par !== p.ogeler[k - 1].par ? ' <break time="600ms"/> ' : ' ';
+      govde += xmlKac(o.soz);
+    });
+    if (ayar.hiz !== 1) {
+      const oran = Math.round((ayar.hiz - 1) * 100);
+      govde = '<prosody rate="' + (oran > 0 ? '+' : '') + oran + '%">' + govde + '</prosody>';
+    }
+    return '<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="tr-TR">' +
+      '<voice name="' + xmlKac(ses) + '">' + govde + '</voice></speak>';
+  }
+
+  function bekle(ms, sinyal) {
+    return new Promise((coz, red) => {
+      const z = setTimeout(coz, ms);
+      sinyal.addEventListener('abort', () => { clearTimeout(z); red(new DOMException('iptal', 'AbortError')); }, { once: true });
+    });
+  }
+
+  // Yoğunluk (429), sunucu hatası ve bağlantı kopması birkaç kez beklenerek yeniden denenir.
+  async function disaIstek(govde, sinyal) {
+    for (let deneme = 0; ; deneme++) {
+      let y;
+      try {
+        y = await fetch(azureUrl('v1'), {
+          method: 'POST',
+          headers: {
+            'Ocp-Apim-Subscription-Key': ayar.azure.anahtar,
+            'Content-Type': 'application/ssml+xml',
+            'X-Microsoft-OutputFormat': 'audio-24khz-48kbitrate-mono-mp3',
+          },
+          body: govde,
+          signal: sinyal,
+        });
+      } catch (e) {
+        if (sinyal.aborted || deneme >= 3) throw e;
+        await bekle(2000 * (deneme + 1), sinyal);
+        continue;
+      }
+      if (y.ok) return new Uint8Array(await y.arrayBuffer());
+      if ((y.status === 429 || y.status >= 500) && deneme < 5) {
+        const ra = Number(y.headers.get('Retry-After'));
+        await bekle(ra > 0 && ra <= 60 ? ra * 1000 : 3000 * (deneme + 1), sinyal);
+        continue;
+      }
+      throw new Error('http ' + y.status);
+    }
+  }
+
+  // MP3 çerçeve başlığından çerçevenin uzunluğu ve içerdiği örnek sayısı çıkarılır.
+  const BIT_HIZI = [
+    [0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320],   // MPEG-1, Layer III
+    [0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160],       // MPEG-2 ve 2.5, Layer III
+  ];
+  const ORNEKLEME = { 3: [44100, 48000, 32000], 2: [22050, 24000, 16000], 0: [11025, 12000, 8000] };
+  function cerceve(b, i) {
+    if (i + 4 > b.length || b[i] !== 0xFF || (b[i + 1] & 0xE0) !== 0xE0) return null;
+    const surum = (b[i + 1] >> 3) & 3, katman = (b[i + 1] >> 1) & 3;
+    const bh = (b[i + 2] >> 4) & 15, oh = (b[i + 2] >> 2) & 3;
+    if (surum === 1 || katman !== 1 || bh === 0 || bh === 15 || oh === 3) return null;
+    const kbps = BIT_HIZI[surum === 3 ? 0 : 1][bh], hz = ORNEKLEME[surum][oh];
+    const ornek = surum === 3 ? 1152 : 576;
+    return { uzunluk: Math.floor((ornek / 8) * kbps * 1000 / hz) + ((b[i + 2] >> 1) & 1), ornek, hz, surum, mono: ((b[i + 3] >> 6) & 3) === 3 };
+  }
+
+  // Her paketin başındaki etiket ve bilgi çerçevesi (Xing, Info, VBRI) atılır:
+  // uç uca eklenmiş dosyada bunlar yanlış süre gösterir. Çerçeveler sayılarak süre bulunur.
+  function mp3Ayikla(b) {
+    let i = 0;
+    if (b.length > 10 && b[0] === 0x49 && b[1] === 0x44 && b[2] === 0x33) {
+      i = 10 + (((b[6] & 0x7f) << 21) | ((b[7] & 0x7f) << 14) | ((b[8] & 0x7f) << 7) | (b[9] & 0x7f)) + ((b[5] & 0x10) ? 10 : 0);
+    }
+    const ara = Math.min(b.length, i + 65536);
+    while (i < ara && !(cerceve(b, i) && cerceve(b, i + cerceve(b, i).uzunluk))) i++;
+    const ilk = cerceve(b, i);
+    if (!ilk) return { veri: b.subarray(Math.min(i, b.length)), ornek: 0, hz: 24000, tahmin: true };
+    const yan = ilk.surum === 3 ? (ilk.mono ? 17 : 32) : (ilk.mono ? 9 : 17);
+    const etiket = k => (k + 4 <= b.length ? String.fromCharCode(b[k], b[k + 1], b[k + 2], b[k + 3]) : '');
+    const xi = i + 4 + yan;
+    if (etiket(xi) === 'Xing' || etiket(xi) === 'Info' || etiket(i + 36) === 'VBRI') i += ilk.uzunluk;
+    let son = i, ornek = 0;
+    for (;;) {
+      const c = cerceve(b, son);
+      if (!c || son + c.uzunluk > b.length) break;
+      ornek += c.ornek;
+      son += c.uzunluk;
+    }
+    // Çerçeveler beklenmedik biçimdeyse ses kırpılmaz; paket olduğu gibi eklenir.
+    if (son - i < (b.length - i) * 0.9) return { veri: b.subarray(i), ornek: 0, hz: ilk.hz, tahmin: true };
+    return { veri: b.subarray(i, son), ornek, hz: ilk.hz };
+  }
+
+  function disaDosyaAdi() {
+    let ad = (S.dosyaAdi || '').replace(/\.[^.\s]{1,5}$/, '');
+    if (!ad) ad = (S.parcalar[0] ? S.parcalar[0].yazi : '').split(/\s+/).slice(0, 6).join(' ');
+    ad = ad.replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60).replace(/[.\s]+$/, '');
+    return (ad || 'Seslendir') + '.mp3';
+  }
+
+  function disaDosyaBirak() {
+    if (D.dosya) { try { URL.revokeObjectURL(D.dosya.url); } catch (e) { /* önemsiz */ } }
+    D.dosya = null;
+  }
+
+  // Metin, ses ya da hız değiştiyse eski paketler ve dosya geçersizdir.
+  function disaGuncelMi() {
+    if (!hazirla()) return false;
+    if (D.anahtar === disaAnahtari()) return true;
+    if (D.durum !== 'calisiyor') {
+      D.anahtar = '';
+      D.paketler = [];
+      D.parcalar = [];
+      disaDosyaBirak();
+      D.durum = 'bos';
+    }
+    return false;
+  }
+
+  function disaKilit(ac) {
+    if (!navigator.wakeLock) return;
+    if (ac && !D.kilit && document.visibilityState === 'visible') {
+      navigator.wakeLock.request('screen').then(k => {
+        if (D.durum === 'calisiyor' && !D.kilit) { D.kilit = k; k.addEventListener('release', () => { if (D.kilit === k) D.kilit = null; }); }
+        else k.release().catch(() => {});
+      }).catch(() => {});
+    } else if (!ac && D.kilit) {
+      const k = D.kilit;
+      D.kilit = null;
+      k.release().catch(() => {});
+    }
+  }
+
+  async function disaBaslat() {
+    if (!azureHazir() || D.durum === 'calisiyor') return;
+    if (!hazirla()) { disaCiz(); return; }
+    const anahtar = disaAnahtari();
+    if (anahtar !== D.anahtar) {
+      D.anahtar = anahtar;
+      D.paketler = disaPaketleri();
+      D.parcalar = [];
+      disaDosyaBirak();
+    }
+    const ses = disaSesi();
+    const ic = new AbortController();
+    D.iptal = ic;
+    D.durum = 'calisiyor';
+    D.hata = '';
+    disaKilit(true);
+    disaCiz();
+    try {
+      for (let n = D.parcalar.length; n < D.paketler.length; n++) {
+        const ham = await disaIstek(disaSsml(D.paketler[n], ses), ic.signal);
+        if (D.iptal !== ic) return;
+        D.parcalar.push(mp3Ayikla(ham));
+        disaIlerleme();
+      }
+      const blob = new Blob(D.parcalar.map(p => p.veri), { type: 'audio/mpeg' });
+      // Çerçeveleri sayılamayan parça varsa süre, dosya boyutundan (48 kbit/sn) tahmin edilir.
+      const sure = D.parcalar.reduce((t, p) => t + (p.tahmin ? p.veri.length / 6000 : p.ornek / p.hz), 0);
+      D.dosya = { blob, ad: disaDosyaAdi(), sure, url: URL.createObjectURL(blob) };
+      D.durum = 'bitti';
+      if (!el.disaPencere.open) bildir('Ses dosyası hazır.', { ad: 'Aç', is: disaAc });
+    } catch (e) {
+      if (ic.signal.aborted) return;
+      D.durum = 'hata';
+      D.hata = azureHataMesaji(e);
+      if (!el.disaPencere.open) bildir('Ses dosyası hazırlanamadı.', { ad: 'Ayrıntı', is: disaAc });
+    } finally {
+      if (D.iptal === ic) {
+        D.iptal = null;
+        disaKilit(false);
+        disaCiz();
+      }
+    }
+  }
+
+  function disaIptal() {
+    if (!D.iptal) return;
+    D.iptal.abort();
+    D.iptal = null;
+    D.durum = 'bos';
+    disaKilit(false);
+    disaCiz();
+  }
+
+  async function disaKaydet() {
+    const d = D.dosya;
+    if (!d) return;
+    let dosya = null;
+    try { dosya = new File([d.blob], d.ad, { type: 'audio/mpeg' }); } catch (e) { dosya = null; }
+    const dokunmatik = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
+    if (dosya && dokunmatik && navigator.canShare && navigator.canShare({ files: [dosya] })) {
+      try { await navigator.share({ files: [dosya] }); return; }
+      catch (e) { if (e && e.name === 'AbortError') return; }
+    }
+    const url = URL.createObjectURL(dosya || d.blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = d.ad;
+    a.hidden = true;
+    (el.disaPencere.open ? el.disaGovde : document.body).appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  }
+
+  const disaOran = () => {
+    const top = D.paketler.reduce((t, p) => t + p.toplam, 0) || 1;
+    const hazir = D.paketler.slice(0, D.parcalar.length).reduce((t, p) => t + p.toplam, 0);
+    return Math.min(1, hazir / top);
+  };
+
+  function disaIlerleme() {
+    const cubuk = el.disaGovde.querySelector('.disa-cubuk i');
+    const yazi = el.disaGovde.querySelector('[data-disa-ilerleme]');
+    if (!cubuk || !yazi) { if (el.disaPencere.open) disaCiz(); return; }
+    cubuk.style.width = Math.round(disaOran() * 100) + '%';
+    yazi.innerHTML = 'Hazırlanıyor <b>%' + Math.round(disaOran() * 100) + '</b> · ' + D.parcalar.length + ' / ' + D.paketler.length + ' bölüm';
+  }
+
+  function disaCiz() {
+    if (!el.disaPencere.open) return;
+    const g = el.disaGovde;
+    if (!azureHazir()) {
+      g.innerHTML = '<section class="bolum"><h3 class="bas">Ses dosyası (MP3)</h3>' +
+        '<p class="kucuk">Ses dosyası Azure sesleriyle (Emel, Ahmet) üretilir. Cihazın kendi sesi, tarayıcı o sesi uygulamaya vermediği için dosyaya kaydedilemiyor.</p>' +
+        '<div class="alan-dugmeler"><button type="button" class="dugme dugme-ana" data-disa="azure">Azure’a bağlan</button></div></section>';
+      return;
+    }
+    if (!el.metin.value.trim() || !hazirla()) {
+      g.innerHTML = '<section class="bolum"><h3 class="bas">Ses dosyası (MP3)</h3>' +
+        '<p class="kucuk">Dışa aktarılacak metin yok. Önce metin yazın, yapıştırın ya da bir dosya açın.</p></section>';
+      return;
+    }
+    const guncel = disaGuncelMi();
+    const calisiyor = D.durum === 'calisiyor';
+    const ses = disaSesi();
+    const sesler = disaSesleri().map(v =>
+      '<label class="ses-sec' + (calisiyor ? ' kilitli' : '') + '"><input type="radio" name="disaSes" value="' + esc(v.azureAd) + '"' +
+      (v.azureAd === ses ? ' checked' : '') + (calisiyor ? ' disabled' : '') + '><span class="nokta" aria-hidden="true"></span>' +
+      '<span class="ses-ad"><b>' + esc(v.name) + '</b><small>' + (cins(v) === 'kadin' ? 'Kadın sesi' : cins(v) === 'erkek' ? 'Erkek sesi' : 'Azure sesi') + '</small></span></label>').join('');
+    const karakter = S.toplam;
+    let h = '<section class="bolum"><h3 class="bas">Ses</h3>' + sesler + '</section>' +
+      '<section class="bolum"><h3 class="bas">Dosya</h3><div class="disa-bilgi">' +
+      '<span class="ad">Ad: <b>' + esc(guncel && D.dosya ? D.dosya.ad : disaDosyaAdi()) + '</b></span>' +
+      '<span>Metin: <b>' + sayi(karakter) + ' karakter</b> · ' + sureYazisi(karakter / (S.cps * ayar.hiz)) + ' ses</span>' +
+      '<span>Hız: <b>' + hizYazisi(ayar.hiz) + '</b>' + (ayar.hiz === 1 ? '' : ' · dosyaya işlenir') + '</span>' +
+      '</div>';
+    const yarim = guncel && D.parcalar.length > 0 && D.parcalar.length < D.paketler.length;
+    if (calisiyor) {
+      h += '<div class="disa-durum" data-disa-ilerleme></div><div class="disa-cubuk"><i style="width:0%"></i></div>' +
+        '<p class="kucuk" style="margin-top:8px">Hazırlanırken uygulamayı açık tutun; ekran kapanırsa iş durabilir.</p>' +
+        '<div class="alan-dugmeler"><button type="button" class="dugme dugme-sade" data-disa="iptal">Durdur</button></div>';
+    } else if (D.durum === 'bitti' && guncel && D.dosya) {
+      const dokunmatik = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
+      h += '<p class="disa-durum">Dosya hazır: <b>' + sureTam(D.dosya.sure) + '</b> · ' + boyutYazisi(D.dosya.blob.size) + '</p>' +
+        '<audio controls preload="metadata" src="' + esc(D.dosya.url) + '"></audio>' +
+        '<div class="alan-dugmeler"><button type="button" class="dugme dugme-ana" data-disa="kaydet"><svg class="ikon ikon-k" aria-hidden="true"><use href="#i-disa"/></svg>' +
+        (dokunmatik ? 'Kaydet ya da gönder' : 'İndir') + '</button></div>';
+    } else {
+      if (D.durum === 'hata' && guncel) h += '<p class="disa-hata">' + esc(D.hata) + (D.parcalar.length ? ' ' + D.parcalar.length + ' / ' + D.paketler.length + ' bölüm hazır; kalanı sürdürülebilir.' : '') + '</p>';
+      else if (yarim) h += '<p class="disa-durum">' + D.parcalar.length + ' / ' + D.paketler.length + ' bölüm hazır; kalan yerden sürdürülür.</p>';
+      h += '<div class="alan-dugmeler"><button type="button" class="dugme dugme-ana" data-disa="baslat">' +
+        (yarim || (D.durum === 'hata' && guncel && D.parcalar.length) ? 'Sürdür' : D.durum === 'hata' && guncel ? 'Yeniden dene' : 'MP3 dosyasını hazırla') + '</button></div>';
+    }
+    h += '<p class="kucuk" style="margin-top:14px">Metin, dinlerken olduğu gibi Microsoft’un sunucusunda sese çevrilir; dönüştürülen her karakter Azure kotanızdan düşer.</p></section>';
+    g.innerHTML = h;
+    if (calisiyor) disaIlerleme();
+  }
+
+  function disaAc() {
+    if (typeof el.disaPencere.showModal === 'function') { if (!el.disaPencere.open) el.disaPencere.showModal(); }
+    else el.disaPencere.setAttribute('open', '');
+    disaCiz();
+  }
+
+  function disaKapat() {
+    const a = el.disaGovde.querySelector('audio');
+    if (a) { try { a.pause(); } catch (e) { /* önemsiz */ } }
+    if (typeof el.disaPencere.close === 'function') el.disaPencere.close();
+    else el.disaPencere.removeAttribute('open');
+  }
+
   /* ---------- Ayar penceresi ---------- */
 
   const kurulu = () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
@@ -1365,6 +1707,28 @@
   });
   el.yer.addEventListener('change', () => git(Number(el.yer.value) - 1));
 
+  el.disaAc.addEventListener('click', disaAc);
+  el.disaKapat.addEventListener('click', disaKapat);
+  el.disaPencere.addEventListener('click', e => { if (e.target === el.disaPencere) disaKapat(); });
+  el.disaPencere.addEventListener('close', () => {
+    const a = el.disaGovde.querySelector('audio');
+    if (a) { try { a.pause(); } catch (err) { /* önemsiz */ } }
+  });
+  el.disaGovde.addEventListener('click', e => {
+    const d = e.target.closest ? e.target.closest('[data-disa]') : null;
+    if (!d || d.disabled) return;
+    const is = d.dataset.disa;
+    if (is === 'baslat') disaBaslat();
+    else if (is === 'iptal') disaIptal();
+    else if (is === 'kaydet') disaKaydet();
+    else if (is === 'azure') { disaKapat(); ayarlariAc(); }
+  });
+  el.disaGovde.addEventListener('change', e => {
+    if (e.target.name !== 'disaSes' || D.durum === 'calisiyor') return;
+    D.ses = e.target.value;
+    disaCiz();
+  });
+
   el.sesSatiri.addEventListener('click', ayarlariAc);
   el.ayarAc.addEventListener('click', ayarlariAc);
   el.pencereKapat.addEventListener('click', ayarlariKapat);
@@ -1394,7 +1758,7 @@
   });
 
   document.addEventListener('keydown', e => {
-    if (el.pencere.open) return;
+    if (el.pencere.open || el.disaPencere.open) return;
     if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); oynatDuraklat(); return; }
     const etiket = e.target && e.target.tagName;
     if (etiket === 'TEXTAREA' || etiket === 'INPUT' || etiket === 'BUTTON' || etiket === 'SELECT') return;
@@ -1405,6 +1769,7 @@
 
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden') { metniKaydet(); if (S.okuyor) arkadaKaldi = true; return; }
+    if (D.durum === 'calisiyor') disaKilit(true);
     if (!S.okuyor) return;
     ekraniAcikTut(true);
     // iPhone, uygulama arka plana geçince konuşmayı keser ve geri dönüşte her

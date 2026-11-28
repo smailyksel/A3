@@ -33,6 +33,7 @@
   <symbol id="i-ses" viewBox="0 0 24 24"><path d="M4 9.5v5h3.4l4.6 4v-13l-4.6 4z"/><path d="M15.6 9.2a4 4 0 0 1 0 5.6M18.2 6.6a7.6 7.6 0 0 1 0 10.8"/></symbol>
   <symbol id="i-kapat" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
   <symbol id="i-ok" viewBox="0 0 24 24"><path d="m9 5.5 6.5 6.5L9 18.5"/></symbol>
+  <symbol id="i-disa" viewBox="0 0 24 24"><path d="M12 15V4M8 7.5l4-4 4 4M6 11.5V19h12v-7.5"/></symbol>
 </svg>
 
 <div class="uyg" id="uyg" data-gorunum="duzen" data-durum="durdu">
@@ -43,6 +44,7 @@
     </div>
     <div class="ust-islem">
       <span class="dalga" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <button type="button" class="dugme dugme-kucuk ust-disa" id="disaAc" aria-label="Dışa aktar"><svg class="ikon ikon-k" aria-hidden="true"><use href="#i-disa"/></svg><span>Dışa aktar</span></button>
       <button type="button" class="simge-dugme" id="ayarAc" aria-label="Ses ayarları"><svg class="ikon" aria-hidden="true"><use href="#i-ayar"/></svg></button>
     </div>
   </header>
@@ -150,6 +152,14 @@
       <p class="kucuk" id="kurulumYazi"></p>
     </section>
   </div>
+</dialog>
+
+<dialog class="pencere disa" id="disaPencere" aria-labelledby="disaBaslik">
+  <div class="pencere-bas">
+    <h2 id="disaBaslik">Dışa Aktar</h2>
+    <button type="button" class="simge-dugme" id="disaKapat" aria-label="Kapat"><svg class="ikon" aria-hidden="true"><use href="#i-kapat"/></svg></button>
+  </div>
+  <div class="pencere-govde" id="disaGovde"></div>
 </dialog>
 
 <div class="bildirim" id="bildirim" role="status" aria-live="polite" hidden></div>

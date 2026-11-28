@@ -69,30 +69,31 @@
   --kenar: 16px;
   --r: 10px;
   --r-k: 6px;
-  --zemin: #0d0e11;
-  --zemin2: #111317;
-  --yuzey: #16181d;
-  --yuzey2: #1e2127;
-  --cizgi: rgba(207, 168, 90, 0.2);
-  --cizgi-guclu: rgba(207, 168, 90, 0.5);
-  --ayrac: rgba(236, 231, 220, 0.09);
-  --yazi: #ece7dc;
-  --soluk: #a8a091;
-  --silik: #6c675e;
-  --vurgu: #cfa85a;
-  --vurgu-acik: #d9b872;
-  --vurgu-yazi: #16120a;
-  --vurgu-zemin: rgba(207, 168, 90, 0.12);
+  /* Gece moru zemin, mor ana vurgu, turkuaz ikinci vurgu */
+  --zemin: #0e0c14;
+  --zemin2: #121019;
+  --yuzey: #181621;
+  --yuzey2: #221f2c;
+  --cizgi: rgba(165, 133, 247, 0.22);
+  --cizgi-guclu: rgba(165, 133, 247, 0.5);
+  --ayrac: rgba(236, 233, 245, 0.09);
+  --yazi: #ece9f5;
+  --soluk: #a7a2b8;
+  --silik: #6b6680;
+  --vurgu: #a585f7;                          /* mor: düğmeler, seçimler, bağlantılar */
+  --vurgu-acik: #bba3fa;
+  --vurgu-yazi: #140e26;
+  --vurgu-zemin: rgba(165, 133, 247, 0.13);
   --uyari: #e2907f;
   --uyari-cizgi: rgba(226, 144, 127, 0.5);
-  --ikinci: #cfa85a;                         /* ikinci vurgu: üst etiket, ses dalgası, hız */
-  --ikinci-acik: #d9b872;
+  --ikinci: #2dd4bf;                         /* turkuaz: üst etiket, ses dalgası, hız */
+  --ikinci-acik: #5eead4;
   --dolgu: var(--vurgu);                     /* oynat ve ana düğmelerin zemini */
   --dolgu-acik: var(--vurgu-acik);
-  --halka: rgba(207, 168, 90, 0.13);         /* oynat düğmesinin çevresindeki halka */
+  --halka: rgba(165, 133, 247, 0.16);        /* oynat düğmesinin çevresindeki halka */
   --gecis: linear-gradient(to right, var(--vurgu), var(--ikinci));   /* ilerleme çubukları */
-  --simdi-yazi: #fbf5e6;                     /* okunan cümle */
-  --simdi-zemin: rgba(207, 168, 90, 0.2);
+  --simdi-yazi: #f2fffc;                     /* okunan cümle */
+  --simdi-zemin: rgba(45, 212, 191, 0.2);
 }
 
 /* ---------- Temel ---------- */

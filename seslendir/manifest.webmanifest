@@ -4,7 +4,6 @@
   "description": "Yazılan ya da yapıştırılan metni Türkçe kadın sesiyle okur.",
   "lang": "tr",
   "dir": "ltr",
-  "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

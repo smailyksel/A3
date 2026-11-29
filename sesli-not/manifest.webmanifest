@@ -4,7 +4,6 @@
   "description": "Konuşun, yazıya dökülsün. Kayıtlar ve metinler yalnızca bu cihazda tutulur.",
   "lang": "tr",
   "dir": "ltr",
-  "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

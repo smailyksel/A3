@@ -4,7 +4,6 @@
   "description": "Word, PDF, UDF ve JPEG dosyalarını birbirine dönüştürür, belgeleri birleştirir, parmakla imza ekler.",
   "lang": "tr",
   "dir": "ltr",
-  "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

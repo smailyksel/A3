@@ -4,7 +4,6 @@
   "description": "Aracı bıraktığınız yeri tek dokunuşla kaydedin. Konum, fotoğraf ve not yalnızca bu cihazda tutulur.",
   "lang": "tr",
   "dir": "ltr",
-  "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

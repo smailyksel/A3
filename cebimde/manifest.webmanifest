@@ -4,7 +4,6 @@
   "description": "Notlar, hazır bilgiler, önemli tarihler, tıbbi kayıtlar ve dekontlar. Kayıtlar yalnızca bu cihazda tutulur.",
   "lang": "tr",
   "dir": "ltr",
-  "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

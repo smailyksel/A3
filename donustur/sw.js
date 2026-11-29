@@ -5,7 +5,7 @@
    yokken cihazdaki kopya kullanılır. Seçilen belgeler burada saklanmaz.
    Dosyalarda değişiklik yapıldığında SURUM artırılmalıdır. */
 
-const SURUM = 'donustur-v1';
+const SURUM = 'donustur-v2';
 
 const DOSYALAR = [
   './',

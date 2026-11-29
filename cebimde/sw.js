@@ -4,7 +4,7 @@
    burada değil, uygulamanın kendi deposunda durur.
    Dosyalarda değişiklik yapıldığında SURUM artırılmalıdır. */
 
-const SURUM = 'cebimde-v4';
+const SURUM = 'cebimde-v5';
 
 const DOSYALAR = [
   './',
@@ -32,7 +32,8 @@ const DOSYALAR = [
 const KAPSAM = new URL('./', self.location).pathname;
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(SURUM).then(c => c.addAll(DOSYALAR)).then(() => self.skipWaiting()));
+  // Dosyalar tarayıcının kendi önbelleğinden değil, sunucudan alınır; yoksa eski sürüm saklanabilir.
+  e.waitUntil(caches.open(SURUM).then(c => c.addAll(DOSYALAR.map(d => new Request(d, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
@@ -51,6 +52,11 @@ function sakla(istek, yanit) {
   return yanit;
 }
 
+// Tarayıcının kendi önbelleği atlanır; sunucudaki dosya değiştiyse hemen alınır.
+const taze = istek => (istek.mode === 'navigate'
+  ? new Request(istek.url, { cache: 'no-cache', credentials: 'same-origin' })
+  : new Request(istek, { cache: 'no-cache' }));
+
 // Önce ağ; üç saniyede yanıt gelmezse ya da ağ yoksa cihazdaki kopya.
 function agOnce(istek, yedek) {
   const kopya = () => caches.match(istek, { ignoreSearch: true }).then(y => y || (yedek ? caches.match(yedek) : undefined));
@@ -59,7 +65,7 @@ function agOnce(istek, yedek) {
     const sure = setTimeout(() => {
       kopya().then(y => { if (y && !bitti) { bitti = true; coz(y); } });
     }, 3000);
-    fetch(istek).then(y => {
+    fetch(taze(istek)).then(y => {
       clearTimeout(sure);
       sakla(istek, y);
       if (!bitti) { bitti = true; coz(y); }

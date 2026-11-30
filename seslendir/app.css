@@ -69,18 +69,18 @@
   --kenar: 16px;
   --r: 20px;
   --r-k: 12px;
-  /* Mordan maviye geçen zemin üzerinde buzlu cam kartlar ve pembe ana düğmeler */
-  --arka: radial-gradient(120% 60% at 100% 0%, rgba(236, 72, 153, 0.38) 0%, rgba(236, 72, 153, 0) 55%),
-          radial-gradient(90% 55% at 0% 100%, rgba(56, 189, 248, 0.22) 0%, rgba(56, 189, 248, 0) 60%),
-          linear-gradient(165deg, #5b2bd8 0%, #4a36d6 45%, #2a52e0 100%);
-  --zemin: #4a36d6;                          /* düz renk gereken yerler için zeminin ortası */
+  /* Gece mavisi zemin üzerinde buzlu cam kartlar ve pembe ana düğmeler */
+  --arka: radial-gradient(120% 60% at 100% 0%, rgba(236, 72, 153, 0.26) 0%, rgba(236, 72, 153, 0) 55%),
+          radial-gradient(90% 55% at 0% 100%, rgba(56, 189, 248, 0.16) 0%, rgba(56, 189, 248, 0) 60%),
+          linear-gradient(165deg, #1d1650 0%, #231c66 45%, #17306e 100%);
+  --zemin: #231c66;                          /* düz renk gereken yerler için zeminin ortası */
   --zemin2: rgba(255, 255, 255, 0.08);
   --yuzey: rgba(255, 255, 255, 0.10);
   --yuzey2: rgba(255, 255, 255, 0.18);
-  --cam: rgba(255, 255, 255, 0.11);          /* kartlar */
-  --cam-cizgi: rgba(255, 255, 255, 0.24);
+  --cam: rgba(255, 255, 255, 0.08);          /* kartlar */
+  --cam-cizgi: rgba(255, 255, 255, 0.18);
   --cam-golge: 0 14px 34px rgba(18, 8, 80, 0.30);
-  --pencere-zemin: rgba(42, 30, 130, 0.84);  /* açılan pencereler */
+  --pencere-zemin: rgba(26, 20, 74, 0.90);   /* açılan pencereler */
   --cizgi: rgba(255, 255, 255, 0.30);
   --cizgi-guclu: rgba(255, 255, 255, 0.60);
   --ayrac: rgba(255, 255, 255, 0.16);

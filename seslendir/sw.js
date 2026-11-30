@@ -4,7 +4,7 @@
    burada değil, tarayıcı deposunda durur.
    Dosyalarda değişiklik yapıldığında SURUM artırılmalıdır. */
 
-const SURUM = 'seslendir-v10';
+const SURUM = 'seslendir-v11';
 
 const DOSYALAR = [
   './',

@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Bestpdf önizleme</title>
+<style>
+@font-face { font-family: "H"; font-weight: 400; src: url("hanken-grotesk-latin-ext-400-normal.woff2") format("woff2"); unicode-range: U+0100-02BA; }
+@font-face { font-family: "H"; font-weight: 400; src: url("hanken-grotesk-latin-400-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+2000-206F, U+2190-2195; }
+@font-face { font-family: "H"; font-weight: 500; src: url("hanken-grotesk-latin-ext-500-normal.woff2") format("woff2"); unicode-range: U+0100-02BA; }
+@font-face { font-family: "H"; font-weight: 500; src: url("hanken-grotesk-latin-500-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+2000-206F, U+2190-2195; }
+@font-face { font-family: "H"; font-weight: 600; src: url("hanken-grotesk-latin-ext-600-normal.woff2") format("woff2"); unicode-range: U+0100-02BA; }
+@font-face { font-family: "H"; font-weight: 600; src: url("hanken-grotesk-latin-600-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+2000-206F, U+2190-2195; }
+:root {
+  --cam: rgba(255,255,255,0.055); --cizgi: rgba(255,255,255,0.11); --cizgi2: rgba(255,255,255,0.2);
+  --yazi: #f4f2ff; --soluk: rgba(220,216,245,0.72); --silik: rgba(220,216,245,0.46);
+  --pembe1: #e23f78; --pembe2: #c2356a; --sari: #f2c75c;
+  --word: #6f9bff; --pdf: #ff7a7a; --udf: #f2c75c; --foto: #ffa860; --png: #7fd6c2;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: "H", "Segoe UI", system-ui, sans-serif; color: var(--yazi);
+  width: 1280px; height: 800px; overflow: hidden;
+  background: radial-gradient(900px 520px at 80% 0%, rgba(140,36,112,0.2), transparent 60%),
+              radial-gradient(800px 600px at 8% 100%, rgba(28,50,160,0.22), transparent 60%),
+              linear-gradient(135deg, #07041b 0%, #100733 40%, #0e0f3d 70%, #0b174a 100%);
+  -webkit-font-smoothing: antialiased;
+}
+.ikon { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.ikon-k { width: 17px; height: 17px; }
+/* üst çubuk: üç ana işlev */
+.cubuk { display: grid; grid-template-columns: 220px 1fr 220px; align-items: center; padding: 18px 32px 14px; }
+.logo { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 19px; }
+.logo i { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: linear-gradient(135deg, #d9467e, #5a3fd6); box-shadow: 0 6px 18px rgba(200,60,120,0.3); }
+.logo i svg { width: 18px; height: 18px; stroke: #fff; }
+.islevler { justify-self: center; display: flex; gap: 6px; padding: 6px; border-radius: 999px; background: var(--cam); border: 1px solid var(--cizgi); }
+.islevler span { display: inline-flex; align-items: center; gap: 9px; padding: 11px 26px; border-radius: 999px; font-size: 16px; font-weight: 600; color: var(--soluk); }
+.islevler span .ikon { width: 20px; height: 20px; }
+.islevler span.etkin { background: linear-gradient(90deg, var(--pembe1), var(--pembe2)); color: #fff; box-shadow: 0 8px 22px rgba(194,53,106,0.4), inset 0 1px 0 rgba(255,255,255,0.25); }
+.sag-ust { justify-self: end; display: flex; gap: 8px; }
+.yuvarlak { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--cam); border: 1px solid var(--cizgi); color: var(--soluk); }
+/* ortak */
+.bas { font-size: 12px; font-weight: 600; letter-spacing: 0.13em; text-transform: uppercase; color: var(--silik); }
+.cam { border-radius: 18px; background: linear-gradient(160deg, rgba(255,255,255,0.085), rgba(255,255,255,0.025)); border: 1px solid var(--cizgi); box-shadow: 0 16px 36px rgba(3,1,20,0.45), inset 0 1px 0 rgba(255,255,255,0.09); }
+.rozet { display: inline-grid; place-items: center; min-width: 52px; height: 28px; padding: 0 8px; border-radius: 8px; font-size: 11.5px; font-weight: 600; letter-spacing: 0.06em; border: 1px solid currentColor; background: rgba(255,255,255,0.04); }
+.r-word { color: var(--word); } .r-pdf { color: var(--pdf); } .r-udf { color: var(--udf); } .r-foto { color: var(--foto); } .r-png { color: var(--png); }
+.ok { color: var(--silik); font-size: 15px; }
+.d { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 46px; padding: 0 22px; border-radius: 999px; font-size: 15px; font-weight: 600; }
+.d-ana { background: linear-gradient(90deg, var(--pembe1), var(--pembe2)); box-shadow: 0 10px 26px rgba(194,53,106,0.38), inset 0 1px 0 rgba(255,255,255,0.25); }
+.d-ikincil { border: 1.5px solid rgba(255,255,255,0.4); }
+.d-kucuk { height: 36px; padding: 0 15px; font-size: 13.5px; }
+.mahrem { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 13px; color: var(--silik); }
+
+.dibe { margin-top: auto; display: flex; flex-direction: column; gap: 12px; }
+.dibe .d { width: 100%; height: 52px; font-size: 16px; }
+
+/* araç ekranları */
+.arac { display: grid; grid-template-columns: 1fr 380px; gap: 22px; padding: 8px 32px 0; height: 690px; }
+.panel { padding: 22px; display: flex; flex-direction: column; gap: 14px; }
+.oge { border-radius: 14px; background: rgba(5,2,25,0.35); border: 1px solid var(--cizgi); overflow: hidden; }
+.oge-ust { display: flex; align-items: center; gap: 14px; padding: 12px 14px; }
+.oge-yazi { flex: 1; min-width: 0; }
+.oge-yazi b { display: block; font-weight: 500; font-size: 15px; }
+.oge-yazi small { font-size: 13px; color: var(--silik); }
+.oge-dugme { display: flex; gap: 4px; color: var(--silik); }
+.oge-dugme span { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 9px; }
+.oge-alt { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-top: 1px solid var(--cizgi); background: rgba(255,255,255,0.025); font-size: 14px; color: var(--soluk); }
+.oge-alt b { color: var(--yazi); font-weight: 500; }
+.oge-alt .sag { margin-left: auto; display: flex; gap: 8px; }
+.halka { width: 15px; height: 15px; border-radius: 50%; border: 2px solid var(--sari); border-right-color: transparent; }
+.ekle { display: inline-flex; align-items: center; gap: 7px; color: var(--sari); font-weight: 500; font-size: 15px; }
+.sira { width: 26px; text-align: center; font-size: 19px; font-weight: 600; color: var(--sari); }
+.hedefler { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.hedefler span { display: grid; place-items: center; height: 50px; border-radius: 12px; border: 1px solid var(--cizgi); background: rgba(5,2,25,0.3); font-weight: 600; font-size: 15px; color: var(--soluk); }
+.hedefler span.etkin { border-color: var(--sari); color: var(--sari); background: rgba(242,199,92,0.08); }
+.secenek { display: flex; gap: 12px; align-items: center; padding: 11px 13px; border-radius: 12px; border: 1px solid var(--cizgi); background: rgba(5,2,25,0.3); }
+.secenek.etkin { border-color: rgba(242,199,92,0.55); background: rgba(242,199,92,0.06); }
+.nokta { width: 19px; height: 19px; border-radius: 50%; border: 1.5px solid var(--silik); display: grid; place-items: center; flex: none; }
+.secenek.etkin .nokta { border-color: var(--sari); }
+.secenek.etkin .nokta::after { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--sari); }
+.secenek b { display: block; font-weight: 500; font-size: 14.5px; }
+.secenek small { font-size: 12.5px; color: var(--soluk); line-height: 1.4; }
+.giris { display: flex; align-items: center; gap: 8px; }
+.giris span:first-child { flex: 1; height: 44px; display: flex; align-items: center; padding: 0 14px; border-radius: 12px; border: 1px solid var(--cizgi2); background: rgba(5,2,25,0.35); font-size: 15px; }
+.sonuc { padding: 14px; border-radius: 14px; border: 1px solid rgba(242,199,92,0.45); background: rgba(242,199,92,0.07); display: flex; flex-direction: column; gap: 12px; }
+.sonuc-ust { display: flex; align-items: center; gap: 12px; }
+.tik { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--sari); color: #1a1230; }
+.sonuc-ust b { display: block; font-weight: 600; }
+.sonuc-ust small { font-size: 13px; color: var(--soluk); }
+.sonuc .satir { display: flex; gap: 8px; }
+.sonuc .satir .d { flex: 1; }
+
+.arac { height: 590px; padding-top: 12px; grid-template-columns: 1fr 400px; }
+/* pencere başlığı */
+.pencere { height: 32px; display: flex; align-items: center; gap: 10px; padding: 0 0 0 14px; background: rgba(0,0,0,0.35); border-bottom: 1px solid rgba(255,255,255,0.06); font-size: 12.5px; color: var(--soluk); }
+.pencere .kucuk-logo { width: 16px; height: 16px; border-radius: 4px; background: linear-gradient(135deg, #d9467e, #5a3fd6); }
+.pencere .kontrol { margin-left: auto; display: flex; }
+.pencere .kontrol span { width: 46px; height: 32px; display: grid; place-items: center; color: var(--soluk); font-size: 13px; }
+.cubuk { padding: 14px 28px 12px; }
+.islevler span .ok-asagi { width: 16px; height: 16px; margin-left: -3px; opacity: .85; }
+.logo { letter-spacing: 0.05em; }
+.islevler span { letter-spacing: 0.05em; font-size: 15px; }
+.menu-d { letter-spacing: 0.05em; display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 12px; background: var(--cam); border: 1px solid var(--cizgi); color: var(--soluk); font-weight: 500; font-size: 14px; }
+.dosya-adi { font-size: 13px; color: var(--silik); font-weight: 400; margin-left: 4px; }
+/* başlangıç ekranı: işlev kutuları */
+.baslangic { padding: 26px 28px 0; }
+.izgara { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; }
+.kutu { padding: 26px 24px 22px; min-height: 236px; }
+.kutu .k-ikon { width: 46px; height: 46px; border-radius: 13px; display: grid; place-items: center; margin-bottom: 16px; }
+.kutu h3 { font-size: 19px; font-weight: 600; }
+.kutu p { margin-top: 6px; font-size: 13.5px; color: var(--soluk); line-height: 1.45; }
+.kutu.genis { grid-column: span 2; border: 1.5px dashed rgba(242,199,92,0.45); background: linear-gradient(160deg, rgba(242,199,92,0.07), rgba(255,255,255,0.02)); display: flex; align-items: center; gap: 22px; }
+.kutu.genis .k-ikon { width: 64px; height: 64px; border-radius: 18px; margin: 0; }
+.kutu.genis h3 { font-size: 22px; }
+.kutu.genis .d { margin-left: auto; }
+.son { margin-top: 18px; }
+/* belge ekranı */
+.araclar { display: flex; gap: 12px; padding: 4px 28px 0; }
+.grup { padding: 8px 10px 10px; border-radius: 16px; }
+.grup .bas { font-size: 10.5px; margin: 0 4px 6px; }
+.grup .tuslar { display: flex; align-items: center; gap: 4px; }
+.t { display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 12px; border-radius: 10px; font-size: 13.5px; font-weight: 500; color: var(--yazi); white-space: nowrap; }
+.t .ikon { width: 17px; height: 17px; color: var(--soluk); }
+.t:hover { background: rgba(255,255,255,0.06); }
+.t.etkin { background: rgba(242,199,92,0.14); color: var(--sari); box-shadow: inset 0 0 0 1px rgba(242,199,92,0.5); }
+.t.etkin .ikon { color: var(--sari); }
+.t.kare { width: 36px; padding: 0; justify-content: center; }
+.t.cerceveli { border: 1px solid var(--cizgi2); }
+.sayi { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 32px; border-radius: 8px; background: rgba(5,2,25,0.45); border: 1px solid var(--cizgi2); font-size: 14px; font-weight: 600; }
+.toplam { font-size: 14px; color: var(--soluk); margin: 0 4px; }
+.secici { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px 0 12px; border-radius: 8px; background: rgba(5,2,25,0.45); border: 1px solid var(--cizgi2); font-size: 13.5px; }
+.ara-kutu { display: inline-flex; align-items: center; gap: 8px; width: 190px; height: 32px; padding: 0 10px; border-radius: 8px; background: rgba(5,2,25,0.45); border: 1px solid var(--cizgi2); font-size: 13.5px; color: var(--silik); }
+.ayrac { width: 1px; height: 24px; background: var(--cizgi); margin: 0 4px; }
+.goruntu { margin: 12px 28px 0; height: 520px; border-radius: 18px; background: rgba(0,0,0,0.32); border: 1px solid rgba(255,255,255,0.06); display: flex; justify-content: center; gap: 28px; padding-top: 22px; overflow: hidden; }
+.goruntu .sayfa { width: 470px; height: 608px; background: #fff; border-radius: 3px; box-shadow: 0 20px 50px rgba(0,0,0,0.6); overflow: hidden; }
+.goruntu .sayfa img { width: 100%; display: block; }
+.vurgu-sec { position: absolute; background: rgba(242,199,92,0.35); border-radius: 2px; }
+.ipucu-balon { position: absolute; padding: 7px 12px; border-radius: 10px; background: #1b1446; border: 1px solid var(--cizgi2); font-size: 12.5px; color: var(--yazi); box-shadow: 0 8px 20px rgba(0,0,0,0.5); }
+.acilir { position: absolute; top: 104px; left: 480px; width: 230px; padding: 8px; border-radius: 14px; background: #160f3f; border: 1px solid var(--cizgi2); box-shadow: 0 20px 44px rgba(0,0,0,0.6); z-index: 5; }
+.acilir div { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 10px; font-size: 14.5px; font-weight: 500; }
+.acilir div:first-child { background: rgba(255,255,255,0.07); }
+.acilir small { margin-left: auto; color: var(--silik); font-size: 12px; font-weight: 400; }
+/* kırp */
+.kirp { display: grid; grid-template-columns: 170px 1fr 300px; gap: 22px; padding: 8px 32px 0; height: 690px; }
+.sayfalar { padding: 16px; display: flex; flex-direction: column; gap: 14px; align-items: center; }
+.sayfalar .bas { align-self: flex-start; }
+.kucuk-sayfa { width: 104px; border-radius: 6px; overflow: hidden; background: #fff; box-shadow: 0 6px 16px rgba(0,0,0,0.4); position: relative; }
+.kucuk-sayfa img { display: block; width: 100%; }
+.kucuk-sayfa.secili { outline: 3px solid var(--sari); outline-offset: 3px; }
+.kucuk-sayfa span { position: absolute; bottom: 4px; right: 6px; font-size: 11px; color: #555; font-weight: 600; }
+.sahne { display: flex; flex-direction: column; align-items: center; padding: 18px; }
+.sahne-ust { width: 100%; display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+.sahne-ust b { font-weight: 600; font-size: 16px; display: block; }
+.sahne-ust small { color: var(--silik); font-size: 13px; }
+.yakin { display: flex; gap: 6px; }
+.yakin span { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: var(--cam); border: 1px solid var(--cizgi); font-weight: 600; }
+.kagit { position: relative; height: 570px; aspect-ratio: 612/792; background: #fff; border-radius: 4px; box-shadow: 0 24px 60px rgba(0,0,0,0.6); overflow: hidden; }
+.kagit img { width: 100%; height: 100%; display: block; }
+.karart { position: absolute; inset: 0; background: rgba(8,4,30,0.66); clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 0 0, 8% 9%, 8% 93%, 92% 93%, 92% 9%, 8% 9%); }
+.cerceve { position: absolute; left: 8%; top: 9%; right: 8%; bottom: 7%; border: 2px solid var(--sari); }
+.cerceve::before { content: ""; position: absolute; inset: 0; background-image: linear-gradient(rgba(242,199,92,0.35) 1px, transparent 1px), linear-gradient(90deg, rgba(242,199,92,0.35) 1px, transparent 1px); background-size: 33.33% 33.33%; background-position: -1px -1px; }
+.tut { position: absolute; width: 16px; height: 16px; border-radius: 50%; background: var(--sari); border: 2px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,0.4); }
+.ayar { padding: 22px; display: flex; flex-direction: column; gap: 16px; }
+.ayar h2 { font-size: 22px; font-weight: 600; }
+.ayar h2 + p { font-size: 14px; color: var(--soluk); margin-top: -8px; line-height: 1.5; }
+.ikili { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 5px; border-radius: 14px; background: rgba(5,2,25,0.4); }
+.ikili span { text-align: center; padding: 9px 0; border-radius: 10px; font-size: 14px; font-weight: 500; color: var(--soluk); }
+.ikili span.etkin { background: rgba(255,255,255,0.88); color: #1c1260; }
+.olculer { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.olcu { padding: 9px 12px; border-radius: 12px; background: rgba(5,2,25,0.4); border: 1px solid rgba(255,255,255,0.08); }
+.olcu small { display: block; font-size: 12px; color: var(--silik); }
+.olcu b { font-size: 17px; font-weight: 600; }
+.oranlar { display: flex; gap: 6px; flex-wrap: wrap; }
+.oranlar span { padding: 7px 13px; border-radius: 999px; font-size: 13px; font-weight: 500; border: 1px solid var(--cizgi2); color: var(--soluk); }
+.oranlar span.etkin { border-color: var(--sari); color: var(--sari); background: rgba(242,199,92,0.08); }
+.oto { display: flex; align-items: center; gap: 10px; padding: 11px 14px; border-radius: 12px; background: rgba(255,255,255,0.045); border: 1px solid var(--cizgi); font-size: 14px; font-weight: 500; }
+.oto .ikon { color: var(--sari); }
+.not { font-size: 12.5px; color: var(--silik); text-align: center; }
+
+/* kırp ekranı: sayfa düzeni */
+.kirp { height: 590px; padding: 10px 28px 0; }
+.kagit { height: 470px; }
+
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-don" viewBox="0 0 24 24"><path d="M4.5 9.5h13M14 5.5l4 4-4 4M19.5 15.5h-13M10 11.5l-4 4 4 4"/></symbol>
+  <symbol id="i-bir" viewBox="0 0 24 24"><rect x="4" y="3.5" width="10" height="13" rx="1.6"/><path d="M10 20.5h8.4a1.6 1.6 0 0 0 1.6-1.6V7.5"/><path d="M7 8h4M7 11.5h4"/></symbol>
+  <symbol id="i-kirp" viewBox="0 0 24 24"><path d="M6 2.5v15.5h15.5"/><path d="M2.5 6H18v15.5"/></symbol>
+  <symbol id="i-imza" viewBox="0 0 24 24"><path d="M3.5 17.5c2.2-4.6 4.4-8.6 6-8.6 1.9 0-.9 6.6 1 6.6 1.3 0 2.1-3 3.4-3 1 0 .7 2.2 1.9 2.2.9 0 1.6-.8 2.4-.8"/><path d="M3.5 20.5h17"/></symbol>
+  <symbol id="i-yukle" viewBox="0 0 24 24"><path d="M12 15.5v-11M7.5 9 12 4.5 16.5 9M5 19.5h14"/></symbol>
+  <symbol id="i-indir" viewBox="0 0 24 24"><path d="M12 4v11M7.5 11l4.5 4.5 4.5-4.5M5 19.5h14"/></symbol>
+  <symbol id="i-paylas" viewBox="0 0 24 24"><path d="M12 15V4M8 7.5l4-4 4 4M6 11.5V19h12v-7.5"/></symbol>
+  <symbol id="i-kilit" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></symbol>
+  <symbol id="i-bilgi" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.6v.2"/></symbol>
+  <symbol id="i-kapat" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-yukari" viewBox="0 0 24 24"><path d="m6 14.5 6-6 6 6"/></symbol>
+  <symbol id="i-asagi" viewBox="0 0 24 24"><path d="m6 9.5 6 6 6-6"/></symbol>
+  <symbol id="i-tik" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-arti" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-kose" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
+
+  <symbol id="i-ac" viewBox="0 0 24 24"><path d="M3.5 7V5.5a1.5 1.5 0 0 1 1.5-1.5h4l2 2.2h8a1.5 1.5 0 0 1 1.5 1.5V9"/><path d="M3.5 9h17l-1.6 9.5a1.5 1.5 0 0 1-1.5 1.3H6.6a1.5 1.5 0 0 1-1.5-1.3z"/></symbol>
+  <symbol id="i-yazdir" viewBox="0 0 24 24"><path d="M7 9V3.5h10V9"/><rect x="3.5" y="9" width="17" height="8" rx="2"/><path d="M7 14.5h10v6H7z"/></symbol>
+  <symbol id="i-kaydet" viewBox="0 0 24 24"><path d="M5 3.5h11.5L20.5 7.5v13h-15.5z"/><path d="M8 3.5v5h7v-5M8 20.5v-6.5h8v6.5"/></symbol>
+  <symbol id="i-sec" viewBox="0 0 24 24"><path d="M5 3.5 18.5 12l-6 1.5L9.5 20z"/></symbol>
+  <symbol id="i-duzenle" viewBox="0 0 24 24"><path d="M4 20l1-4L16.5 4.5l3 3L8 19z"/></symbol>
+  <symbol id="i-metin" viewBox="0 0 24 24"><path d="M5 6V4.5h14V6M12 4.5v15M9 19.5h6"/></symbol>
+  <symbol id="i-redakte" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2"/><rect x="6.5" y="10" width="11" height="4" rx="1" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-kopya" viewBox="0 0 24 24"><rect x="8" y="8" width="11.5" height="11.5" rx="1.8"/><path d="M5 15.5V6.2A1.7 1.7 0 0 1 6.7 4.5H15"/></symbol>
+  <symbol id="i-geri" viewBox="0 0 24 24"><path d="M9 7.5 4.5 12 9 16.5"/><path d="M4.5 12H15a4.5 4.5 0 0 1 0 9h-2"/></symbol>
+  <symbol id="i-ara" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol>
+  <symbol id="i-sol" viewBox="0 0 24 24"><path d="M14.5 5.5 8 12l6.5 6.5"/></symbol>
+  <symbol id="i-sag" viewBox="0 0 24 24"><path d="M9.5 5.5 16 12l-6.5 6.5"/></symbol>
+  <symbol id="i-donsol" viewBox="0 0 24 24"><path d="M4.6 12.4a7.4 7.4 0 1 0 2.3-5.7"/><path d="M4.4 4.4v4.3h4.3"/></symbol>
+  <symbol id="i-donsag" viewBox="0 0 24 24"><path d="M19.4 12.4a7.4 7.4 0 1 1-2.3-5.7"/><path d="M19.6 4.4v4.3h-4.3"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-asagiok" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol>
+</svg>
+<div class="pencere"><img src="simge/bestpdf-simge-5.png" alt="" style="width:16px;height:16px">BESTPDF<span id="baslik-dosya"></span><div class="kontrol"><span>—</span><span>☐</span><span>✕</span></div></div>
+<header class="cubuk">
+  <div class="logo"><img src="simge/bestpdf-simge-5.png" alt="" style="width:38px;height:38px;filter:drop-shadow(0 6px 14px rgba(200,60,120,0.3))">BESTPDF</div>
+  <nav class="islevler">
+    <span data-s="donustur"><svg class="ikon"><use href="#i-don"/></svg>DÖNÜŞTÜR<svg class="ikon ok-asagi"><use href="#i-asagiok"/></svg></span>
+    <span data-s="birlestir"><svg class="ikon"><use href="#i-bir"/></svg>BİRLEŞTİR</span>
+    <span data-s="kirp"><svg class="ikon"><use href="#i-kirp"/></svg>KIRP</span>
+  </nav>
+  <div class="sag-ust"><span class="menu-d"><svg class="ikon ikon-k"><use href="#i-menu"/></svg>MENÜ</span></div>
+</header>
+
+<!-- BAŞLANGIÇ: belge açık değilken işlev kutuları -->
+<main class="baslangic" id="ana">
+  <div class="izgara">
+    <div class="cam kutu genis"><span class="k-ikon" style="background:rgba(242,199,92,0.14);color:var(--sari)"><svg class="ikon" style="width:30px;height:30px"><use href="#i-ac"/></svg></span><span><h3>PDF Aç</h3><p>Dosyayı seçin ya da bu kutuya sürükleyip bırakın.</p></span><span class="d d-ana">Aç</span></div>
+    <div class="cam kutu"><span class="k-ikon" style="background:rgba(127,214,194,0.14);color:var(--png)"><svg class="ikon"><use href="#i-yazdir"/></svg></span><h3>Yazdır</h3><p>Belgeyi yazıcıya gönderin.</p></div>
+    <div class="cam kutu"><span class="k-ikon" style="background:rgba(111,155,255,0.15);color:var(--word)"><svg class="ikon"><use href="#i-ara"/></svg></span><h3>Ara</h3><p>Belgede kelime arayın, bulunanlar arasında ileri geri gidin.</p></div>
+    <div class="cam kutu"><span class="k-ikon" style="background:rgba(255,255,255,0.08);color:var(--yazi)"><svg class="ikon"><use href="#i-sec"/></svg></span><h3>Seç / kopyala</h3><p>Seçtiğiniz yazıyı ya da tüm metni tek tıkla kopyalayın.</p></div>
+    <div class="cam kutu"><span class="k-ikon" style="background:rgba(255,168,96,0.15);color:var(--foto)"><svg class="ikon"><use href="#i-duzenle"/></svg></span><h3>Metni düzenle</h3><p>PDF'teki yazıyı yerinde değiştirin.</p></div>
+    <div class="cam kutu"><span class="k-ikon" style="background:rgba(226,63,120,0.16);color:#ff7fa8"><svg class="ikon"><use href="#i-metin"/></svg></span><h3>Metin ekle</h3><p>Sayfanın istediğiniz yerine yeni yazı ekleyin.</p></div>
+    <div class="cam kutu"><span class="k-ikon" style="background:rgba(255,122,122,0.15);color:var(--pdf)"><svg class="ikon"><use href="#i-redakte"/></svg></span><h3>Redakte</h3><p>Görünmemesi gereken kısmı karartın.</p></div>
+  </div>
+  <p class="mahrem son">Sayfa çevirme, yakınlaştırma, sığdırma, döndürme, Geri al ve Kaydet belge açılınca üstte çıkar.</p>
+</main>
+
+<!-- BELGE AÇIK -->
+<main id="belge" hidden>
+  <div class="araclar">
+    <div class="cam grup"><p class="bas">Dosya</p><div class="tuslar">
+      <span class="t"><svg class="ikon"><use href="#i-ac"/></svg>Aç</span><span class="t"><svg class="ikon"><use href="#i-yazdir"/></svg>Yazdır</span><span class="t"><svg class="ikon"><use href="#i-kaydet"/></svg>Kaydet</span></div></div>
+    <div class="cam grup"><p class="bas">Sayfa</p><div class="tuslar">
+      <span class="t kare"><svg class="ikon"><use href="#i-sol"/></svg></span><span class="sayi">1</span><span class="toplam">/ 3</span><span class="t kare"><svg class="ikon"><use href="#i-sag"/></svg></span>
+      <span class="ayrac"></span><span class="t kare"><svg class="ikon"><use href="#i-donsol"/></svg></span><span class="t kare"><svg class="ikon"><use href="#i-donsag"/></svg></span></div></div>
+    <div class="cam grup"><p class="bas">Görünüm</p><div class="tuslar">
+      <span class="t kare">−</span><span class="secici">Genişliğe sığdır<svg class="ikon ikon-k"><use href="#i-asagiok"/></svg></span><span class="t kare">+</span></div></div>
+    <div class="cam grup" style="flex:1"><p class="bas">Ara</p><div class="tuslar">
+      <span class="ara-kutu"><svg class="ikon ikon-k"><use href="#i-ara"/></svg>bilirkişi</span><span class="toplam">2 / 7</span><span class="t kare"><svg class="ikon"><use href="#i-asagiok"/></svg></span><span class="t kare" style="transform:rotate(180deg)"><svg class="ikon"><use href="#i-asagiok"/></svg></span></div></div>
+  </div>
+  <div class="araclar" style="padding-top:10px">
+    <div class="cam grup"><p class="bas">Araç</p><div class="tuslar">
+      <span class="t etkin"><svg class="ikon"><use href="#i-sec"/></svg>Seç / kopyala</span><span class="t"><svg class="ikon"><use href="#i-duzenle"/></svg>Metni düzenle</span><span class="t"><svg class="ikon"><use href="#i-metin"/></svg>Metin ekle</span><span class="t"><svg class="ikon"><use href="#i-redakte"/></svg>Redakte</span></div></div>
+    <div class="cam grup"><p class="bas">Metin</p><div class="tuslar">
+      <span class="t"><svg class="ikon"><use href="#i-kopya"/></svg>Tüm metni kopyala</span><span class="t"><svg class="ikon"><use href="#i-geri"/></svg>Geri al</span></div></div>
+  </div>
+  <div class="goruntu"><div class="sayfa"><img src="sayfa.png" alt=""></div></div>
+</main>
+
+<!-- DÖNÜŞTÜR AÇILIR LİSTESİ (belge ekranının üstünde) -->
+<div class="acilir" id="acilir" hidden>
+  <div><svg class="ikon ikon-k" style="color:var(--word)"><use href="#i-don"/></svg>Word'e<small>.docx</small></div>
+  <div><svg class="ikon ikon-k" style="color:var(--udf)"><use href="#i-don"/></svg>UDF'ye<small>.udf</small></div>
+</div>
+
+
+<!-- BİRLEŞTİR -->
+<main class="arac" id="birlestir" hidden>
+  <section class="cam panel">
+    <p class="bas">Sırayla birleşecek PDF'ler</p>
+    <div class="oge"><div class="oge-ust"><span class="sira">1</span><span class="rozet r-pdf">PDF</span><div class="oge-yazi"><b>dava-dilekcesi.pdf</b><small>4 sayfa · 214 KB</small></div><div class="oge-dugme"><span style="opacity:.35"><svg class="ikon ikon-k"><use href="#i-yukari"/></svg></span><span><svg class="ikon ikon-k"><use href="#i-asagi"/></svg></span><span><svg class="ikon ikon-k"><use href="#i-kapat"/></svg></span></div></div></div>
+    <div class="oge"><div class="oge-ust"><span class="sira">2</span><span class="rozet r-pdf">PDF</span><div class="oge-yazi"><b>vekaletname.pdf</b><small>1 sayfa · 380 KB</small></div><div class="oge-dugme"><span><svg class="ikon ikon-k"><use href="#i-yukari"/></svg></span><span><svg class="ikon ikon-k"><use href="#i-asagi"/></svg></span><span><svg class="ikon ikon-k"><use href="#i-kapat"/></svg></span></div></div></div>
+    <div class="oge"><div class="oge-ust"><span class="sira">3</span><span class="rozet r-pdf">PDF</span><div class="oge-yazi"><b>delil-listesi.pdf</b><small>2 sayfa · 96 KB</small></div><div class="oge-dugme"><span><svg class="ikon ikon-k"><use href="#i-yukari"/></svg></span><span><svg class="ikon ikon-k"><use href="#i-asagi"/></svg></span><span><svg class="ikon ikon-k"><use href="#i-kapat"/></svg></span></div></div></div>
+    <div class="oge"><div class="oge-ust"><span class="sira">4</span><span class="rozet r-pdf">PDF</span><div class="oge-yazi"><b>bilirkisi-raporu.pdf</b><small>5 sayfa · 1,2 MB</small></div><div class="oge-dugme"><span><svg class="ikon ikon-k"><use href="#i-yukari"/></svg></span><span style="opacity:.35"><svg class="ikon ikon-k"><use href="#i-asagi"/></svg></span><span><svg class="ikon ikon-k"><use href="#i-kapat"/></svg></span></div></div></div>
+    <span class="ekle"><svg class="ikon ikon-k"><use href="#i-arti"/></svg>PDF ekle</span>
+  </section>
+  <aside class="cam panel">
+    <p class="bas">Birleşik dosyanın adı</p>
+    <div class="giris"><span>birlesik</span><span class="ok">.pdf</span></div>
+    <div class="sonuc">
+      <div class="sonuc-ust"><span class="tik"><svg class="ikon ikon-k"><use href="#i-tik"/></svg></span><span><b>birlesik.pdf</b><small>12 sayfa · 1,9 MB</small></span></div>
+      <div class="satir"><span class="d d-ana d-kucuk"><svg class="ikon ikon-k"><use href="#i-ac"/></svg>Bestpdf'te aç</span><span class="d d-ikincil d-kucuk"><svg class="ikon ikon-k"><use href="#i-kaydet"/></svg>Farklı kaydet</span></div>
+    </div>
+    <div class="dibe"><span class="d d-ana">4 PDF'yi birleştir</span></div>
+  </aside>
+</main>
+
+<!-- KIRP -->
+<main class="kirp" id="kirp" hidden>
+  <aside class="cam sayfalar">
+    <p class="bas">Sayfalar</p>
+    <div class="kucuk-sayfa secili"><img src="sayfa.png" alt=""><span>1</span></div>
+    <div class="kucuk-sayfa"><img src="sayfa2.png" alt=""><span>2</span></div>
+    <div class="kucuk-sayfa"><img src="sayfa.png" alt=""><span>3</span></div>
+  </aside>
+  <section class="cam sahne">
+    <div class="sahne-ust"><span><b>dilekce-taslak.pdf</b><small>Sayfa 1 / 3 · A4</small></span><div class="yakin"><span>−</span><span>+</span></div></div>
+    <div class="kagit"><img src="sayfa.png" alt=""><div class="karart"></div>
+      <div class="cerceve">
+        <i class="tut" style="left:-9px;top:-9px"></i><i class="tut" style="right:-9px;top:-9px"></i><i class="tut" style="left:-9px;bottom:-9px"></i><i class="tut" style="right:-9px;bottom:-9px"></i>
+        <i class="tut" style="left:calc(50% - 8px);top:-9px"></i><i class="tut" style="left:calc(50% - 8px);bottom:-9px"></i><i class="tut" style="left:-9px;top:calc(50% - 8px)"></i><i class="tut" style="right:-9px;top:calc(50% - 8px)"></i>
+      </div></div>
+  </section>
+  <aside class="cam ayar">
+    <h2>Kırp</h2>
+    <p>PDF ya da fotoğraf: sarı çerçeveyi sürükleyin, dışında kalan kısım kesilir.</p>
+    <div><p class="bas" style="margin-bottom:8px">Uygula</p><div class="ikili"><span class="etkin">Bu sayfa</span><span>Tüm sayfalar</span></div></div>
+    <div class="olculer"><div class="olcu"><small>Üst</small><b>25 mm</b></div><div class="olcu"><small>Alt</small><b>20 mm</b></div><div class="olcu"><small>Sol</small><b>17 mm</b></div><div class="olcu"><small>Sağ</small><b>17 mm</b></div></div>
+    <div><p class="bas" style="margin-bottom:8px">Oran</p><div class="oranlar"><span class="etkin">Serbest</span><span>A4</span><span>Kare</span><span>4:3</span></div></div>
+    <div class="oto"><svg class="ikon"><use href="#i-kose"/></svg>Kenarları otomatik bul</div>
+    <div class="dibe"><span class="d d-ana">Kırp ve Kaydet</span><p class="not">Asıl dosya değişmez; kırpılmış kopya kaydedilir.</p></div>
+  </aside>
+</main>
+<script>
+  const ad = (location.hash || '#ana').slice(1);
+  const goster = { ana: ['ana'], belge: ['belge'], donustur: ['belge', 'acilir'], birlestir: ['birlestir'], kirp: ['kirp'] }[ad];
+  for (const id of ['ana', 'belge', 'acilir', 'birlestir', 'kirp']) document.getElementById(id).hidden = !goster.includes(id);
+  const sekme = { donustur: 'donustur', birlestir: 'birlestir', kirp: 'kirp' }[ad];
+  document.querySelectorAll('.islevler span[data-s]').forEach(s => s.classList.toggle('etkin', s.dataset.s === sekme));
+  if (ad !== 'ana') document.getElementById('baslik-dosya').textContent = ' — dilekce-taslak.pdf';
+  // Adres çubuğundaki #belge gibi bağlantılar sayfayı kaydırmasın.
+  window.addEventListener('load', () => window.scrollTo(0, 0)); window.scrollTo(0, 0);
+</script>
+</body>
+</html>

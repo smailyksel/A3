@@ -37,7 +37,7 @@
     { ad: 'Araç muayenesi', yillik: false },
     { ad: 'Pasaport bitişi', yillik: false },
   ];
-  const GORUNUMLER = { notlar: 'Notlar', bilgiler: 'Hazır Bilgiler', tarihler: 'Önemli Tarihler', tibbi: 'Tıbbi Kayıtlar', dekont: 'Dekontlar', ayarlar: 'Ayarlar' };
+  const GORUNUMLER = { bilgiler: 'Hazır Bilgiler', notlar: 'Notlar', tarihler: 'Önemli Tarihler', tibbi: 'Tıbbi Kayıtlar', dekont: 'Dekontlar', ayarlar: 'Ayarlar' };
   const EKLE_YAZI = { notlar: 'Yeni not', bilgiler: 'Yeni bilgi', tarihler: 'Yeni tarih', tibbi: 'Yeni kayıt', dekont: 'Yeni dekont' };
   const GUN_UZUN = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'];
 
@@ -260,7 +260,7 @@
 
   /* ---------- Durum ---------- */
 
-  let gorunum = 'notlar';
+  let gorunum = 'bilgiler';
   const ui = { tur: 'tum', tibbiTur: 'tum', ara: { notlar: '', bilgiler: '', tibbi: '', dekont: '' } };
   let sonGun = bugun();
   let kurIstegi = null;
@@ -768,10 +768,10 @@
   }
 
   function git(g) {
-    if (!GORUNUMLER[g]) g = 'notlar';
+    if (!GORUNUMLER[g]) g = 'bilgiler';
     const degisti = g !== gorunum;
     gorunum = g;
-    try { history.replaceState(null, '', g === 'notlar' ? location.pathname + location.search : '#' + g); } catch (e) { /* adres değişmese de olur */ }
+    try { history.replaceState(null, '', g === 'bilgiler' ? location.pathname + location.search : '#' + g); } catch (e) { /* adres değişmese de olur */ }
     ciz();
     if (degisti) window.scrollTo(0, 0);
   }

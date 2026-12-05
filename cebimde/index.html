@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Cebimde</title>
-<meta name="description" content="Notlar, hazır bilgiler, önemli tarihler, tıbbi kayıtlar ve dekontlar. Kayıtlar yalnızca bu cihazda tutulur.">
+<meta name="description" content="Hazır bilgiler, notlar, önemli tarihler, tıbbi kayıtlar ve dekontlar. Kayıtlar yalnızca bu cihazda tutulur.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0d0e11">
 <meta name="color-scheme" content="dark">
@@ -13,9 +13,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Cebimde">
-<link rel="manifest" href="manifest.webmanifest?v=3">
-<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=2">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=2">
+<link rel="manifest" href="manifest.webmanifest?v=4">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=3">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=3">
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
@@ -39,7 +39,7 @@
   <symbol id="i-resim" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="m5.5 17 4.5-4 3 2.5 3-3 3 3"/></symbol>
   <symbol id="i-paylas" viewBox="0 0 24 24"><path d="M12 15V4M8 7.5l4-4 4 4M6 11.5V19h12v-7.5"/></symbol>
   <symbol id="i-cop" viewBox="0 0 24 24"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l.8 12.5h9.4L17.5 7M10 11v5M14 11v5"/></symbol>
-  <symbol id="i-marka" viewBox="0 0 24 24"><rect x="3.5" y="6" width="14" height="12" rx="2.5"/><path d="M7 11h7M7 14.5h4"/><circle cx="18" cy="7" r="3"/></symbol>
+  <symbol id="i-marka" viewBox="0 0 24 24"><path fill="#b87406" stroke="none" d="M2.5 6.2c0-1 .8-1.7 1.7-1.7h5c.5 0 .9.2 1.2.5l1.3 1.4h8.1c1 0 1.7.8 1.7 1.7V18c0 1-.8 1.7-1.7 1.7H4.2c-1 0-1.7-.8-1.7-1.7z"/><path fill="currentColor" stroke="none" d="M2.5 9.4c0-.6.5-1 1-1h17c.6 0 1 .4 1 1v8.6c0 1-.8 1.7-1.7 1.7H4.2c-1 0-1.7-.8-1.7-1.7z"/></symbol>
 </svg>
 
 <a class="atla" href="#icerik">İçeriğe geç</a>
@@ -51,8 +51,8 @@
       <span>Cebimde</span>
     </div>
     <nav class="yan-menu" aria-label="Bölümler">
-      <button type="button" data-git="notlar"><svg class="ikon" aria-hidden="true"><use href="#i-not"/></svg><span>Notlar</span></button>
       <button type="button" data-git="bilgiler"><svg class="ikon" aria-hidden="true"><use href="#i-bilgi"/></svg><span>Hazır Bilgiler</span></button>
+      <button type="button" data-git="notlar"><svg class="ikon" aria-hidden="true"><use href="#i-not"/></svg><span>Notlar</span></button>
       <button type="button" data-git="tarihler"><svg class="ikon" aria-hidden="true"><use href="#i-tarih"/></svg><span>Önemli Tarihler</span><b class="rozet" data-rozet hidden></b></button>
       <button type="button" data-git="tibbi"><svg class="ikon" aria-hidden="true"><use href="#i-tibbi"/></svg><span>Tıbbi Kayıtlar</span></button>
       <button type="button" data-git="dekont"><svg class="ikon" aria-hidden="true"><use href="#i-dekont"/></svg><span>Dekontlar</span></button>
@@ -80,8 +80,8 @@
   <button type="button" class="yuzen-ekle" id="yuzenEkle" data-act="ekle" aria-label="Ekle" hidden><svg class="ikon" aria-hidden="true"><use href="#i-arti"/></svg></button>
 
   <nav class="alt" aria-label="Bölümler">
-    <button type="button" data-git="notlar"><svg class="ikon" aria-hidden="true"><use href="#i-not"/></svg><span>Notlar</span></button>
     <button type="button" data-git="bilgiler"><svg class="ikon" aria-hidden="true"><use href="#i-bilgi"/></svg><span>Bilgiler</span></button>
+    <button type="button" data-git="notlar"><svg class="ikon" aria-hidden="true"><use href="#i-not"/></svg><span>Notlar</span></button>
     <button type="button" data-git="tarihler"><span class="alt-ikon"><svg class="ikon" aria-hidden="true"><use href="#i-tarih"/></svg><b class="rozet" data-rozet hidden></b></span><span>Tarihler</span></button>
     <button type="button" data-git="tibbi"><svg class="ikon" aria-hidden="true"><use href="#i-tibbi"/></svg><span>Tıbbi</span></button>
     <button type="button" data-git="dekont"><svg class="ikon" aria-hidden="true"><use href="#i-dekont"/></svg><span>Dekont</span></button>

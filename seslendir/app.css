@@ -1,6 +1,6 @@
 /* Seslendir: yazılan ya da yapıştırılan metni Türkçe kadın sesiyle okur.
-   Tek ekran: üstte metin, altta okuma düğmeleri. Tek, koyu görünüm: gece
-   siyahı zemin ve altın vurgu. Yazı tipleri uygulamayla birlikte gelir,
+   Tek ekran: üstte metin, altta okuma düğmeleri. Koyu kahve zemin, simgedeki
+   turuncu degradeyle düğmeler. Yazı tipleri uygulamayla birlikte gelir,
    dışarıya istek gitmez. */
 
 @font-face {
@@ -69,40 +69,43 @@
   --kenar: 16px;
   --r: 20px;
   --r-k: 12px;
-  /* Gece mavisi zemin üzerinde buzlu cam kartlar ve koyu mürdüm ana düğmeler */
-  --arka: radial-gradient(120% 60% at 100% 0%, rgba(98, 40, 110, 0.45) 0%, rgba(98, 40, 110, 0) 55%),
-          radial-gradient(90% 55% at 0% 100%, rgba(56, 189, 248, 0.16) 0%, rgba(56, 189, 248, 0) 60%),
-          linear-gradient(165deg, #1d1650 0%, #231c66 45%, #17306e 100%);
-  --zemin: #231c66;                          /* düz renk gereken yerler için zeminin ortası */
-  --zemin2: rgba(255, 255, 255, 0.08);
-  --yuzey: rgba(255, 255, 255, 0.10);
-  --yuzey2: rgba(255, 255, 255, 0.18);
-  --cam: rgba(255, 255, 255, 0.08);          /* kartlar */
-  --cam-cizgi: rgba(255, 255, 255, 0.18);
-  --cam-golge: 0 14px 34px rgba(18, 8, 80, 0.30);
-  --pencere-zemin: rgba(26, 20, 74, 0.90);   /* açılan pencereler */
-  --cizgi: rgba(255, 255, 255, 0.30);
-  --cizgi-guclu: rgba(255, 255, 255, 0.60);
-  --ayrac: rgba(255, 255, 255, 0.16);
-  --yazi: #ffffff;
-  --soluk: rgba(255, 255, 255, 0.80);
-  --silik: rgba(255, 255, 255, 0.56);
-  --vurgu: #ffffff;                          /* bağlantılar, seçimler, anahtarlar */
-  --vurgu-acik: #ffe1ec;
-  --vurgu-yazi: #2d1580;
-  --vurgu-zemin: rgba(255, 255, 255, 0.14);
-  --uyari: #ffc4b5;
-  --uyari-cizgi: rgba(255, 196, 181, 0.6);
-  --ikinci: #e3c9ef;                         /* üst etiket, ses dalgası, hız */
-  --ikinci-acik: #efdcf6;
-  --dolgu: linear-gradient(100deg, #55296d, #44235f);       /* oynat ve ana düğmeler: koyu mürdüm */
-  --dolgu-acik: linear-gradient(100deg, #62307b, #512a6e);
-  --dolgu-yazi: #ffffff;
-  --dolgu-golge: 0 10px 26px rgba(10, 5, 40, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.20);
-  --halka: rgba(255, 255, 255, 0.16);        /* oynat düğmesinin çevresindeki halka */
-  --gecis: linear-gradient(to right, #ffffff, #b58fd0);     /* ilerleme çubukları */
-  --simdi-yazi: #ffffff;                     /* okunan cümle */
-  --simdi-zemin: rgba(85, 41, 109, 0.92);
+  /* Koyu kahve zemin, simgenin turuncusunda düğmeler ve okunan cümle */
+  --arka: radial-gradient(120% 60% at 100% 0%, rgba(255, 138, 0, 0.26) 0%, rgba(255, 138, 0, 0) 55%),
+          radial-gradient(90% 55% at 0% 100%, rgba(255, 193, 7, 0.10) 0%, rgba(255, 193, 7, 0) 60%),
+          linear-gradient(165deg, #1e130b 0%, #23150b 45%, #2b1609 100%);
+  --zemin: #23150b;
+  --zemin2: rgba(255, 236, 214, 0.07);
+  --yuzey: rgba(255, 236, 214, 0.09);
+  --yuzey2: rgba(255, 236, 214, 0.17);
+  --cam: rgba(255, 236, 214, 0.07);
+  --cam-cizgi: rgba(255, 190, 120, 0.20);
+  --cam-golge: 0 14px 34px rgba(0, 0, 0, 0.35);
+  --pencere-zemin: rgba(38, 23, 12, 0.94);
+  --cizgi: rgba(255, 214, 170, 0.30);
+  --cizgi-guclu: rgba(255, 190, 120, 0.55);
+  --ayrac: rgba(255, 214, 170, 0.14);
+  --yazi: #fff6ea;
+  --soluk: rgba(255, 240, 222, 0.78);
+  --silik: rgba(255, 240, 222, 0.50);
+  --vurgu: #ffa62b;
+  --vurgu-acik: #ffc163;
+  --vurgu-yazi: #2e1500;
+  --vurgu-zemin: rgba(255, 150, 30, 0.16);
+  --uyari: #ffb8a3;
+  --uyari-cizgi: rgba(255, 184, 163, 0.6);
+  --ikinci: #ffc04d;
+  --ikinci-acik: #ffd27a;
+  --dolgu: linear-gradient(160deg, #ffc20e 0%, #ff8a00 100%);
+  --dolgu-acik: linear-gradient(160deg, #ffcf3f 0%, #ff9a1f 100%);
+  --dolgu-yazi: #2e1500;
+  --dolgu-golge: 0 10px 26px rgba(255, 120, 0, 0.28), inset 0 0 0 1px rgba(255, 255, 255, 0.28);
+  --halka: rgba(255, 159, 28, 0.20);
+  --gecis: linear-gradient(to right, #ffc20e, #ff8a00);
+  --simdi-yazi: #ffffff;
+  --simdi-zemin: rgba(255, 138, 0, 0.42);
+  --golge-rgb: 0, 0, 0;
+  --perde: rgba(8, 4, 0, 0.55);
+  --iz: #3d2616;
 }
 
 /* ---------- Temel ---------- */
@@ -297,20 +300,20 @@ input[type="range"] {
 input[type="range"]:disabled { cursor: default; }
 input[type="range"]::-webkit-slider-runnable-track {
   height: 4px; border-radius: 2px;
-  background: linear-gradient(to right, transparent var(--oran), var(--yuzey2) var(--oran)), var(--gecis);
+  background: linear-gradient(to right, transparent var(--oran), var(--iz) var(--oran)), var(--gecis);
 }
 input[type="range"]::-moz-range-track {
   height: 4px; border-radius: 2px;
-  background: linear-gradient(to right, transparent var(--oran), var(--yuzey2) var(--oran)), var(--gecis);
+  background: linear-gradient(to right, transparent var(--oran), var(--iz) var(--oran)), var(--gecis);
 }
 input[type="range"]::-webkit-slider-thumb {
   -webkit-appearance: none; appearance: none;
   width: 16px; height: 16px; margin-top: -6px; border: 0; border-radius: 50%;
-  background: var(--ikinci-acik); box-shadow: 0 2px 8px rgba(10, 5, 50, 0.35), 0 0 0 4px var(--halka);
+  background: var(--ikinci-acik); box-shadow: 0 2px 8px rgba(var(--golge-rgb), 0.35), 0 0 0 4px var(--halka);
 }
 input[type="range"]::-moz-range-thumb {
   width: 16px; height: 16px; border: 0; border-radius: 50%;
-  background: var(--ikinci-acik); box-shadow: 0 2px 8px rgba(10, 5, 50, 0.35), 0 0 0 4px var(--halka);
+  background: var(--ikinci-acik); box-shadow: 0 2px 8px rgba(var(--golge-rgb), 0.35), 0 0 0 4px var(--halka);
 }
 input[type="range"]:disabled::-webkit-slider-thumb { visibility: hidden; }
 input[type="range"]:disabled::-moz-range-thumb { visibility: hidden; }
@@ -385,11 +388,11 @@ input[type="range"]:disabled::-moz-range-thumb { visibility: hidden; }
   background: var(--pencere-zemin); color: var(--yazi);
   -webkit-backdrop-filter: blur(24px) saturate(150%); backdrop-filter: blur(24px) saturate(150%);
   border: 1px solid var(--cam-cizgi); border-bottom: 0; border-radius: 24px 24px 0 0;
-  box-shadow: 0 -10px 40px rgba(10, 5, 50, 0.35);
+  box-shadow: 0 -10px 40px rgba(var(--golge-rgb), 0.35);
   overflow: hidden;
 }
 .pencere[open] { display: flex; flex-direction: column; }
-.pencere::backdrop { background: rgba(12, 6, 50, 0.45); }
+.pencere::backdrop { background: var(--perde); }
 
 .pencere-bas {
   flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px;
@@ -518,7 +521,7 @@ input[type="range"]:disabled::-moz-range-thumb { visibility: hidden; }
   background: var(--pencere-zemin); border: 1px solid var(--cam-cizgi); border-radius: 999px;
   -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
   font-size: 0.875rem; line-height: 1.4;
-  box-shadow: 0 12px 30px rgba(10, 5, 50, 0.4);
+  box-shadow: 0 12px 30px rgba(var(--golge-rgb), 0.4);
 }
 .bildirim button { color: var(--vurgu-acik); font-weight: 600; white-space: nowrap; padding: 2px 0; }
 

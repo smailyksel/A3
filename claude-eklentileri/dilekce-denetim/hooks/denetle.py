@@ -19,7 +19,6 @@ DENETLENMEYEN_ADLAR = ('CLAUDE.md', 'README.md', 'SKILL.md', 'CHANGELOG.md', 'ME
 # Metinde gecmemesi gereken ifadeler (kucuk harfle yazin).
 KALIPLAR = [
     'önemle belirtmek gerekir ki',
-    'sonuç olarak',
     'ayrıca belirtmek isteriz ki',
     'yapay zeka',
     'yargı pro',

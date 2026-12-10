@@ -9,7 +9,7 @@ Kurala uymayan islem durdurulur; mesaj Claude'a gider, Claude metni duzeltip yen
 
 **Yazilan metinler** (.txt, .md gibi metin dosyalari; program ve web dosyalari haric):
 - sapkali "a" harfi,
-- `KALIPLAR` listesindeki ifadeler,
+- `KALIPLAR` listesindeki ifadeler ("önemle belirtmek gerekir ki", "ayrıca belirtmek isteriz ki"; ayrica metinde yapay zekaya, kullanilan araca dair ifade),
 - **kunye denetimi:** metne yeni giren her esas/karar cifti oturum kaydinda aranir.
   Karar `ictihat_getir` ile tam metinden acilmamissa ya da hicbir kaynakta gorunmuyorsa
   yazma durdurulur. Kullanicinin mesajinda veya okunan dosyalarda gecen numaralar
@@ -26,6 +26,16 @@ denetimine katmaz; metni Python betigiyle ureten islemlerde (or. UDF uretimi) me
 Teslimden once her atfi ayri bir alt ajanda tam metinden dogrular, olumlu sonuclari supheci
 ikinci bir ajana sinatir ve duzeltme tablosu verir. "Atiflari kontrol et", "son kontrol",
 "teslime hazir mi" dendiginde calisir.
+
+## Beceri: hakim-gozuyle-okuma
+
+Taslagi dosyayi hic bilmeyen bir alt ajana (hakim gibi) okutur; talep sonucu, vakia-delil
+baglantisi ve dayanak metinden tek basina anlasiliyor mu diye olcer, bosluklari tabloyla verir.
+
+## Beceri: varsayim-notu
+
+Sohbetteki hukuki gorus, sure hesabi veya strateji cevaplarinin sonuna, cevabin dayandigi
+teyitsiz varsayimlari (en fazla uc madde) ekler. Belge metinlerine eklenmez.
 
 ## Kurulum
 

@@ -1,5 +1,5 @@
 {
   "name": "dilekce-denetim",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Dilekce ve benzeri metinlerde sapkali a harfini ve kacinilan kaliplari, disari giden aramalarda T.C. kimlik numarasi, telefon ve IBAN'i yazilmadan once yakalar."
 }

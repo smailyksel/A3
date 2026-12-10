@@ -1,0 +1,10 @@
+{
+  "extraKnownMarketplaces": {
+    "a3-eklentiler": {
+      "source": { "source": "github", "repo": "smailyksel/a3" }
+    }
+  },
+  "enabledPlugins": {
+    "dilekce-denetim@a3-eklentiler": true
+  }
+}

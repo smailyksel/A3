@@ -1,0 +1,17 @@
+{
+  "description": "Dilekce metinlerini ve disari giden aramalari yazilmadan once denetler",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Write|Edit|MultiEdit|WebSearch|WebFetch|mcp__.*Yarg_Pro.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/denetle.py\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

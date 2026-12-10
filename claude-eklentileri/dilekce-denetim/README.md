@@ -1,15 +1,31 @@
 # dilekce-denetim
 
-Claude bir dosyaya yazmadan ya da disariya arama gondermeden once calisan denetim.
+Claude bir dosyaya yazmadan ya da disariya arama gondermeden once calisan denetim ve
+teslim oncesi atif denetimi becerisi.
+
+## Kanca (her yazmada kendiliginden)
+
 Kurala uymayan islem durdurulur; mesaj Claude'a gider, Claude metni duzeltip yeniden yazar.
 
-**Yazilan metinler** (.txt, .md, .udf gibi metin dosyalari; program ve web dosyalari haric):
-sapkali "a" harfi, `KALIPLAR` listesindeki ifadeler.
+**Yazilan metinler** (.txt, .md gibi metin dosyalari; program ve web dosyalari haric):
+- sapkali "a" harfi,
+- `KALIPLAR` listesindeki ifadeler,
+- **kunye denetimi:** metne yeni giren her esas/karar cifti oturum kaydinda aranir.
+  Karar `ictihat_getir` ile tam metinden acilmamissa ya da hicbir kaynakta gorunmuyorsa
+  yazma durdurulur. Kullanicinin mesajinda veya okunan dosyalarda gecen numaralar
+  (dosyanin kendi esas/karar numarasi gibi) serbesttir; yalniz esas numarasi denetlenmez.
 
 **Disari giden aramalar** (Yargi PRO araclari, web aramasi, web sayfasi okuma):
 T.C. kimlik numarasi (dogrulama algoritmasiyla), cep telefonu, IBAN.
 
-Kisi adlarini yakalamaz. Liste `hooks/denetle.py` icindeki `KALIPLAR` ile degistirilir.
+Sinirlar: kisi adlarini yakalamaz; AYM basvuru numaralarini ve kanun maddelerini kunye
+denetimine katmaz; metni Python betigiyle ureten islemlerde (or. UDF uretimi) metni goremez.
+
+## Beceri: capraz-atif-denetimi
+
+Teslimden once her atfi ayri bir alt ajanda tam metinden dogrular, olumlu sonuclari supheci
+ikinci bir ajana sinatir ve duzeltme tablosu verir. "Atiflari kontrol et", "son kontrol",
+"teslime hazir mi" dendiginde calisir.
 
 ## Kurulum
 
@@ -18,3 +34,5 @@ Baska bir bilgisayarda Claude Code icinde:
 
     /plugin marketplace add smailyksel/a3
     /plugin install dilekce-denetim@a3-eklentiler
+
+Guncelleme icin: `/plugin marketplace update a3-eklentiler`

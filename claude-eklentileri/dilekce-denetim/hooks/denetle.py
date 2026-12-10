@@ -14,6 +14,7 @@ import sys
 # Denetlenmeyen dosyalar: program, web sitesi ve ayar dosyalari.
 KOD_UZANTILARI = ('.html', '.htm', '.js', '.mjs', '.css', '.json', '.ts', '.tsx',
                   '.py', '.sh', '.yml', '.yaml', '.toml', '.svg', '.xml', '.webmanifest')
+DENETLENMEYEN_KLASORLER = ('/.claude/', '/claude-eklentileri/', '/agents/', '/skills/')
 DENETLENMEYEN_ADLAR = ('CLAUDE.md', 'README.md', 'SKILL.md', 'CHANGELOG.md', 'MEMORY.md')
 
 # Metinde gecmemesi gereken ifadeler (kucuk harfle yazin).
@@ -152,7 +153,8 @@ def dur(mesaj):
 
 def denetlenir_mi(yol):
     ad = yol.replace('\\', '/').rsplit('/', 1)[-1]
-    if ad in DENETLENMEYEN_ADLAR or '/.claude/' in yol.replace('\\', '/'):
+    duz = yol.replace('\\', '/')
+    if ad in DENETLENMEYEN_ADLAR or any(k in duz for k in DENETLENMEYEN_KLASORLER):
         return False
     return not ad.lower().endswith(KOD_UZANTILARI)
 

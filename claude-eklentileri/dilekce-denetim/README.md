@@ -37,6 +37,14 @@ baglantisi ve dayanak metinden tek basina anlasiliyor mu diye olcer, bosluklari 
 Sohbetteki hukuki gorus, sure hesabi veya strateji cevaplarinin sonuna, cevabin dayandigi
 teyitsiz varsayimlari (en fazla uc madde) ekler. Belge metinlerine eklenmez.
 
+## Alt ajan: uslup-denetcisi
+
+Taslagi yazandan ayri, temiz bir baglamda okur; metnin makineyle uretildigini belli eden
+izleri (dolgu ifadeler, kurumsal ve cevrilmis dil, paragraf ici madde isaretleri, ayni baglacla
+acilan paragraflar, uclu siralama tekrari vb.) P0/P1/P2 onem derecesiyle tablolar ve yalnizca
+degisen paragraflari duzeltilmis haliyle verir. Yerlesik meslek kaliplarina ("arz ve talep ederiz",
+"Yukarida arz ve izah edilen nedenlerle" vb.) ve hukuki icerige dokunmaz.
+
 ## Kurulum
 
 Bu depoda acilan oturumlarda `.claude/settings.json` sayesinde kendiliginden onerilir.

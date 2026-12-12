@@ -1,7 +1,7 @@
 {
   "name": "Cebimde",
   "short_name": "Cebimde",
-  "description": "Hazır bilgiler, notlar, önemli tarihler, tıbbi kayıtlar ve dekontlar. Kayıtlar yalnızca bu cihazda tutulur.",
+  "description": "Hazır bilgiler, notlar, önemli tarihler, tıbbi kayıtlar ve dekontlar. İsterseniz telefon ile bilgisayar arasında şifreli olarak eşitlenir.",
   "lang": "tr",
   "dir": "ltr",
   "start_url": "./",

@@ -4,13 +4,14 @@
    burada değil, uygulamanın kendi deposunda durur.
    Dosyalarda değişiklik yapıldığında SURUM artırılmalıdır. */
 
-const SURUM = 'cebimde-v7';
+const SURUM = 'cebimde-v8';
 
 const DOSYALAR = [
   './',
   'index.html',
   'app.css',
   'app.js',
+  'bulut.js',
   'manifest.webmanifest',
   'icons/icon-192.png',
   'icons/icon-512.png',

@@ -1,14 +1,15 @@
 /* Cebimde: notlar, hazır bilgiler, önemli tarihler, tıbbi kayıtlar ve dekontlar.
-   Bütün kayıtlar yalnızca bu cihazda tutulur; hiçbir sunucuya veri gönderilmez.
    Yazılı kayıtlar tarayıcı deposunda (localStorage), eklenen fotoğraf ve PDF'ler
-   cihazın veritabanında (IndexedDB) durur. Cihazlar arası aktarım yedek dosyasıyla
-   yapılır. Birleştirme, her kaydın değişme zamanına (g) ve silinenlerin izine bakar. */
+   cihazın veritabanında (IndexedDB) durur. Eşitleme açıksa kayıtlar bu cihazda
+   şifrelenip buluta gönderilir ve diğer cihazla karşılıklı birleştirilir (bulut.js).
+   Eşitleme yoksa aktarım yedek dosyasıyla yapılır. Birleştirme her iki yolda da her
+   kaydın değişme zamanına (g) ve silinenlerin izine bakar. */
 (() => {
   'use strict';
 
   const VERI_ANAHTAR = 'cebimde.veri.v1';
   const CIHAZ_ANAHTAR = 'cebimde.cihaz.v1';
-  const SURUM = '1.2';
+  const SURUM = '1.3';
   const YAKIN_GUN = 14;                  // bu kadar gün ve azı kalan tarihler öne çıkarılır
   const ROZET_GUN = 7;                   // bu kadar gün ve azı kalanlar ilk ekranda ve sekmede haber verilir
   const DOSYA_SINIRI = 20 * 1024 * 1024; // tek dosya için üst sınır
@@ -137,6 +138,7 @@
       oku: id => islem('readonly', s => s.get(id)),
       sil: id => islem('readwrite', s => s.delete(id)),
       anahtarlar: () => islem('readonly', s => s.getAllKeys()),
+      var: id => islem('readonly', s => s.count(id)).then(n => n > 0),
     };
   })();
 
@@ -241,12 +243,28 @@
       bildir('Kayıt bu cihaza yazılamadı. Tarayıcının gizli modunda olmadığınızdan emin olun.');
       return;
     }
+    esitlemeZamanla(4000);
     if (!kalicilikIstendi && navigator.storage && navigator.storage.persist) {
       kalicilikIstendi = true;
       navigator.storage.persist().catch(() => {});
     }
   }
   const silindi = id => { veri.silinen[id] = simdi(); };
+
+  // Verinin toptan değiştiği durumlarda (geri alma, yedeği yerine koyma, hepsini silme)
+  // değişen kayıtlara yeni zaman, kaybolanlara silme izi verilir; eşitleme bunları yeni bir
+  // değişiklik olarak görür ve diğer cihazdan eski hâlleri geri gelmez.
+  const LISTE_ADLARI = ['notlar', 'kartlar', 'tarihler', 'belgeler'];
+  function damgala(onceki, yeni) {
+    const t = simdi(), eski = new Map(), kalan = new Set();
+    for (const l of LISTE_ADLARI) for (const k of onceki[l]) eski.set(k.id, JSON.stringify(k));
+    for (const l of LISTE_ADLARI) for (const k of yeni[l]) {
+      kalan.add(k.id);
+      if (eski.get(k.id) !== JSON.stringify(k)) { k.g = t; delete yeni.silinen[k.id]; }
+    }
+    for (const id of eski.keys()) if (!kalan.has(id)) yeni.silinen[id] = t;
+    return yeni;
+  }
   const dosyaKimlikleri = v => { const s = new Set(); for (const b of v.belgeler) for (const d of b.dosyalar) s.add(d.id); return s; };
 
   // Hiçbir kayda bağlı olmayan dosyalar açılışta temizlenir. Silme anında temizlenmez ki "Geri al" çalışsın.
@@ -261,7 +279,7 @@
   /* ---------- Durum ---------- */
 
   let gorunum = 'bilgiler';
-  const ui = { tur: 'tum', tibbiTur: 'tum', ara: { notlar: '', bilgiler: '', tibbi: '', dekont: '' } };
+  const ui = { tur: 'tum', tibbiTur: 'tum', girisMod: 'giris', ara: { notlar: '', bilgiler: '', tibbi: '', dekont: '' } };
   let sonGun = bugun();
   let kurIstegi = null;
 
@@ -700,9 +718,10 @@
   function cizAyarlar() {
     const dosyalar = veri.belgeler.reduce((t, b) => t + b.dosyalar.length, 0);
     const yer = veri.belgeler.reduce((t, b) => t + b.dosyalar.reduce((x, d) => x + d.boyut, 0), 0);
-    let h = `<section class="bolum"><div class="bolum-bas"><h2>Yedek ve aktarım</h2></div>
+    const bulutta = !!esitlemeOturumu();
+    let h = esitlemeHtml() + `<section class="bolum"><div class="bolum-bas"><h2>Yedek ve aktarım</h2></div>
       <div class="kart ayar-kart">
-        <p>Kayıtlarınız ve eklediğiniz dosyalar yalnızca bu cihazda durur, internete gönderilmez. Yedek, hepsini tek dosyada toplar. Telefon ile bilgisayar arasında aktarmak için bir cihazda yedek alın, dosyayı diğerine gönderip orada yükleyin; iki cihazın kayıtları birleştirilir.</p>
+        ${bulutta ? '<p>Eşitleme açıkken de ara sıra yedek almanızda yarar var; yedek, kayıtları ve dosyaları şifresiz olarak tek dosyada toplar ve bulut hesabından bağımsızdır.</p>' : '<p>Eşitleme kapalıyken kayıtlarınız ve eklediğiniz dosyalar yalnızca bu cihazda durur, internete gönderilmez. Yedek, hepsini tek dosyada toplar. Telefon ile bilgisayar arasında aktarmak için bir cihazda yedek alın, dosyayı diğerine gönderip orada yükleyin; iki cihazın kayıtları birleştirilir.</p>'}
         <p>Uygulama silinirse ya da tarayıcı verileri temizlenirse kayıtlar da gider. Belge eklediğiniz günlerde yedek almanızda yarar var.</p>
         <p>${veri.sonYedek ? 'Son yedek: <strong>' + esc(bicimSaat.format(new Date(veri.sonYedek))) + '</strong>' : 'Henüz yedek alınmadı.'}</p>
         <div class="dugmeler">
@@ -1002,6 +1021,7 @@
 
   const FORMLAR = {
     not() { pencereKapat('tamam'); },
+    giris: f => girisGonder(f),
     kart(f) {
       const e = f.elements, icerik = e.icerik.value.trim();
       if (!icerik) { formHata('Kopyalanacak bilgiyi yazın.'); e.icerik.focus(); return; }
@@ -1172,7 +1192,7 @@
     });
     if (c === 'vazgec') return;
     const once = JSON.stringify(veri);
-    const yeni = c === 'tamam' ? birlestir(veri, gelen) : Object.assign(gelen, { sonYedek: veri.sonYedek });
+    const yeni = c === 'tamam' ? birlestir(veri, gelen) : damgala(veri, Object.assign(gelen, { sonYedek: veri.sonYedek, silinen: Object.assign({}, veri.silinen, gelen.silinen) }));
     let eksik = 0, varOlan = new Set();
     try { varOlan = new Set(await dosyaDeposu.anahtarlar()); } catch (e) { /* aşağıda yazarken anlaşılır */ }
     for (const id of dosyaKimlikleri(yeni)) {
@@ -1186,6 +1206,155 @@
     veri = yeni;
     kaydet(); ciz();
     bildir((c === 'tamam' ? 'Yedek bu cihazdaki kayıtlarla birleştirildi.' : 'Yedek yüklendi.') + (eksik ? ` ${eksik} dosya alınamadı.` : ''), once);
+  }
+
+  /* ---------- Eşitleme ---------- */
+
+  const bulut = window.cebimdeBulut || null;
+  const esitlemeOturumu = () => (bulut && bulut.ayarli() ? bulut.oturum() : null);
+  const esit = { calisiyor: false, sayac: 0, hata: '', tekrar: false };
+
+  function esitlemeZamanla(bekle) {
+    const o = esitlemeOturumu();
+    if (!o || o.dustu) return;
+    clearTimeout(esit.sayac);
+    esit.sayac = setTimeout(() => esitle(false), bekle);
+  }
+
+  const esitlemeArayuzu = {
+    anlik: () => veri,
+    uygula(gelen) {
+      veri = birlestir(veri, duzelt(gelen));
+      depoYaz(VERI_ANAHTAR, JSON.stringify(veri));
+      yenile();
+    },
+    dosyalar: () => veri.belgeler.flatMap(b => b.dosyalar.map(d => ({ id: d.id, tip: d.tip }))),
+    dosyaVarMi: id => dosyaDeposu.var(id).catch(() => false),
+    dosyaOku: id => dosyaDeposu.oku(id),
+    dosyaYaz: (id, k) => dosyaDeposu.yaz(id, k),
+  };
+
+  async function esitle(elle) {
+    const o = esitlemeOturumu();
+    if (!o || o.dustu) return;
+    if (esit.calisiyor) { esit.tekrar = true; return; }
+    if (!elle && navigator.onLine === false) return;
+    esit.calisiyor = true;
+    if (gorunum === 'ayarlar') yenile();
+    try {
+      const s = await bulut.esitle(esitlemeArayuzu);
+      esit.hata = '';
+      if (elle) {
+        const p = [];
+        if (s.alinan) p.push(`${s.alinan} değişiklik alındı`);
+        if (s.gonderilen) p.push(`${s.gonderilen} değişiklik gönderildi`);
+        bildir(p.length ? p.join(', ') + '.' : 'Kayıtlar zaten aynı.');
+      }
+      if (s.bozuk) bildir(`${s.bozuk} kayıt açılamadı; başka bir parolayla şifrelenmiş olabilir.`);
+    } catch (e) {
+      const ilk = esit.hata !== e.message;
+      esit.hata = e.message || 'Eşitleme yapılamadı.';
+      if (elle || (ilk && e.tur !== 'ag')) bildir(esit.hata);
+    } finally {
+      esit.calisiyor = false;
+      if (gorunum === 'ayarlar') yenile();
+      if (esit.tekrar) { esit.tekrar = false; esitlemeZamanla(1000); }
+    }
+  }
+
+  function esitlemeHtml() {
+    if (!bulut || !bulut.ayarli()) {
+      return `<section class="bolum"><div class="bolum-bas"><h2>Eşitleme</h2></div>
+        <div class="kart ayar-kart"><p>Telefon ile bilgisayarın aynı kayıtları görmesi için bulut eşitlemesi henüz ayarlanmadı. Şimdilik aktarım aşağıdaki yedek dosyasıyla yapılır.</p></div></section>`;
+    }
+    const o = bulut.oturum();
+    if (o && !o.dustu) {
+      const son = o.sonEsitleme ? esc(bicimSaat.format(new Date(o.sonEsitleme))) : 'henüz yapılmadı';
+      return `<section class="bolum"><div class="bolum-bas"><h2>Eşitleme</h2></div>
+        <div class="kart ayar-kart">
+          <p><strong>Eşitleme açık.</strong> ${esc(o.eposta)} hesabına giriş yapıldı. Bu cihazda yaptığınız her değişiklik şifrelenip buluta gönderilir; diğer cihaz uygulamayı açtığında aynı kayıtları görür.</p>
+          <p>${esit.calisiyor ? 'Eşitleniyor…' : 'Son eşitleme: <strong>' + son + '</strong>'}</p>
+          ${esit.hata && !esit.calisiyor ? `<p class="ayar-hata">${esc(esit.hata)}</p>` : ''}
+          <div class="dugmeler">
+            <button type="button" class="dugme dugme-ana" data-act="esitle"${esit.calisiyor ? ' disabled' : ''}>Şimdi eşitle</button>
+            <button type="button" class="dugme" data-act="cikis">Çıkış yap</button>
+          </div>
+        </div></section>`;
+    }
+    const hesap = ui.girisMod === 'hesap';
+    const eposta = o && o.eposta ? o.eposta : '';
+    return `<section class="bolum"><div class="bolum-bas"><h2>Eşitleme</h2></div>
+      <div class="kart ayar-kart">
+        ${o && o.dustu ? '<p><strong>Oturumun süresi doldu.</strong> Eşitlemeye devam etmek için yeniden giriş yapın; bu cihazdaki kayıtlar yerinde duruyor.</p>' : `<p>${hesap ? 'Hesabı bir kez, kayıtlarınızın bulunduğu cihazda açın. Diğer cihazda aynı e-posta ve parolayla giriş yapmanız yeterli.' : 'Telefon ile bilgisayarın aynı kayıtları görmesi için iki cihazda da aynı hesapla giriş yapın.'}</p>`}
+        <form class="giris-form" data-form="giris" novalidate>
+          <label class="alan"><span>E-posta</span><input type="email" name="eposta" autocomplete="username" inputmode="email" autocapitalize="off" spellcheck="false" value="${esc(eposta)}" required></label>
+          <label class="alan"><span>Parola</span><input type="password" name="parola" autocomplete="${hesap ? 'new-password' : 'current-password'}" required${hesap ? ' minlength="10"' : ''}></label>
+          ${hesap ? '<label class="alan"><span>Parola (tekrar)</span><input type="password" name="parola2" autocomplete="new-password" required></label>' : ''}
+          <p class="hata" id="girisHata" hidden></p>
+          <div class="dugmeler">
+            <button type="submit" class="dugme dugme-ana">${hesap ? 'Hesap aç' : 'Giriş yap'}</button>
+            <button type="button" class="dugme dugme-sade" data-act="giris-mod">${hesap ? 'Hesabım var, giriş yapacağım' : 'Hesabım yok, hesap açacağım'}</button>
+          </div>
+        </form>
+        <p>Kayıtlar buluta gönderilmeden önce bu cihazda, parolanızdan türetilen anahtarla şifrelenir; parolanız sunucuya gitmez. Bu yüzden parolayı unutursanız buluttaki kayıtlar açılamaz. Parolayı güvenli bir yerde saklayın.</p>
+      </div></section>`;
+  }
+
+  function girisHata(metin) {
+    const h = $('#girisHata');
+    if (h) { h.textContent = metin; h.hidden = false; }
+  }
+
+  async function girisGonder(f) {
+    const e = f.elements, eposta = e.eposta.value.trim(), parola = e.parola.value;
+    const hesap = ui.girisMod === 'hesap';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(eposta)) { girisHata('Geçerli bir e-posta adresi yazın.'); e.eposta.focus(); return; }
+    if (!parola) { girisHata('Parolayı yazın.'); e.parola.focus(); return; }
+    if (hesap && parola.length < 10) { girisHata('Parola en az 10 karakter olmalı.'); e.parola.focus(); return; }
+    if (hesap && parola !== e.parola2.value) { girisHata('İki parola aynı değil.'); e.parola2.focus(); return; }
+    const dugme = $('button[type="submit"]', f);
+    if (dugme.disabled) return;
+    dugme.disabled = true;
+    dugme.textContent = 'Bekleyin…';
+    try {
+      const s = hesap ? await bulut.hesapAc(eposta, parola) : await bulut.girisYap(eposta, parola);
+      if (s && s.dogrulamaBekliyor) {
+        ui.girisMod = 'giris';
+        ciz();
+        await sor({ baslik: 'E-postanızı doğrulayın', metin: `${eposta} adresine bir doğrulama bağlantısı gönderildi. Bağlantıya dokunduktan sonra bu ekrana dönüp aynı e-posta ve parolayla giriş yapın.`, dugme: 'Tamam' });
+        return;
+      }
+      ui.girisMod = 'giris';
+      esit.hata = '';
+      ciz();
+      await esitle(true);
+    } catch (err) {
+      if (!f.isConnected) return;
+      dugme.disabled = false;
+      dugme.textContent = hesap ? 'Hesap aç' : 'Giriş yap';
+      girisHata(err.message || 'Giriş yapılamadı.');
+      if (err.tur === 'var') { ui.girisMod = 'giris'; }
+    }
+  }
+
+  async function cikisYap() {
+    const c = await sor({
+      baslik: 'Çıkış yapılsın mı?',
+      metin: 'Eşitleme bu cihazda durur. Buluttaki kayıtlar ve diğer cihaz etkilenmez. Bu cihazdaki kayıtları silmek isterseniz ikinci seçeneği kullanın.',
+      dugme: 'Çıkış yap',
+      ikinci: 'Çıkış yap ve bu cihazdakileri sil',
+    });
+    if (c === 'vazgec') return;
+    clearTimeout(esit.sayac);
+    await bulut.cikis();
+    esit.hata = '';
+    if (c === 'ikinci') {
+      veri = Object.assign(bosVeri(), { sonYedek: veri.sonYedek });
+      depoYaz(VERI_ANAHTAR, JSON.stringify(veri));
+      setTimeout(artiklariTemizle, 500);
+    }
+    ciz();
+    bildir(c === 'ikinci' ? 'Çıkış yapıldı, bu cihazdaki kayıtlar silindi.' : 'Çıkış yapıldı.');
   }
 
   /* ---------- İşlemler ---------- */
@@ -1211,7 +1380,7 @@
     'gosterici-kapat': gostericiKapat,
     'geri-al'() {
       if (!geriAlVeri) return;
-      try { veri = duzelt(JSON.parse(geriAlVeri)); } catch (e) { return; }
+      try { veri = damgala(veri, duzelt(JSON.parse(geriAlVeri))); } catch (e) { return; }
       geriAlVeri = null; bildirimKutu.hidden = true;
       kaydet(); ciz();
     },
@@ -1276,6 +1445,9 @@
     'dosya-indir'() { if (acikDosya) indir(acikDosya.blob, acikDosya.ad, acikDosya.tip); },
 
     'yedek-al': yedekAl,
+    esitle: () => esitle(true),
+    cikis: cikisYap,
+    'giris-mod'() { ui.girisMod = ui.girisMod === 'hesap' ? 'giris' : 'hesap'; ciz(); },
     async kur() {
       if (!kurIstegi) return;
       const k = kurIstegi; kurIstegi = null;
@@ -1283,10 +1455,11 @@
       ciz();
     },
     async 'hepsini-sil'() {
-      const c = await sor({ baslik: 'Bütün kayıtlar silinsin mi?', metin: 'Notlar, bilgiler, tarihler, tıbbi kayıtlar, dekontlar ve eklenen dosyalar bu cihazdan silinir. Yedeğiniz yoksa geri getirilemez.', dugme: 'Hepsini sil', tehlike: true });
+      const bulutta = !!esitlemeOturumu();
+      const c = await sor({ baslik: 'Bütün kayıtlar silinsin mi?', metin: bulutta ? 'Notlar, bilgiler, tarihler, tıbbi kayıtlar, dekontlar ve eklenen dosyalar bu cihazdan, buluttan ve eşitlenen diğer cihazdan silinir. Yedeğiniz yoksa geri getirilemez.' : 'Notlar, bilgiler, tarihler, tıbbi kayıtlar, dekontlar ve eklenen dosyalar bu cihazdan silinir. Yedeğiniz yoksa geri getirilemez.', dugme: 'Hepsini sil', tehlike: true });
       if (c !== 'tamam') return;
       const once = JSON.stringify(veri);
-      veri = bosVeri();
+      veri = damgala(veri, Object.assign(bosVeri(), { silinen: Object.assign({}, veri.silinen), sonYedek: veri.sonYedek }));
       kaydet(); ciz();
       bildir('Bütün kayıtlar silindi.', once);
     },
@@ -1423,11 +1596,16 @@
     if (gorunum === 'ayarlar') yenile();
   });
   window.addEventListener('appinstalled', () => { kurIstegi = null; yenile(); });
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') gunKontrol(); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') { gunKontrol(); esitlemeZamanla(300); }
+  });
+  window.addEventListener('online', () => esitlemeZamanla(1000));
+  setInterval(() => { if (document.visibilityState === 'visible') esitlemeZamanla(0); }, 5 * 60000);
   setInterval(gunKontrol, 60000);
 
   git(location.hash.slice(1));
   setTimeout(artiklariTemizle, 4000);
+  esitlemeZamanla(800);
 
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
     window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });

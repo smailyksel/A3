@@ -1,8 +1,8 @@
 //go:build windows
 
-// UYAP Evrak: ekranı ikiye böler. Solda EVRAK sayfası (yeni gelen evrak),
-// sağda UYAP Avukat Portal, ikisi de Google Chrome'da adres çubuğu olmayan
-// sade pencerelerde açılır. Program pencereleri yerleştirip kapanır.
+// UYAP Evrak: EVRAK sayfasını (yeni gelen evrak) Google Chrome'da adres
+// çubuğu olmayan sade bir pencerede, görev çubuğu dışındaki ekranın tamamını
+// kaplayacak biçimde açar. Program pencereyi yerleştirip kapanır.
 //
 // EVRAK sayfası telefondakiyle aynı sayfadır; açılan evrak iki cihazda da
 // listeden düşer.
@@ -24,7 +24,6 @@ import (
 
 const (
 	evrakAdresi = "https://claude.ai/artifact/GmedWzTcybE2oKoZ9r8wbg"
-	uyapAdresi  = "https://avukat.uyap.gov.tr"
 	baslik      = "UYAP Evrak"
 )
 
@@ -173,7 +172,7 @@ func main() {
 		gunluk, _ = os.Create(yol)
 		defer gunluk.Close()
 	}
-	// Ölçeklendirme %125 ya da %150 olsa da pencereler tam yarıya otursun diye.
+	// Ölçeklendirme %125 ya da %150 olsa da pencere ekrana tam otursun diye.
 	if pDpi.Find() == nil {
 		pDpi.Call(^uintptr(3)) // DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2 (-4)
 	}
@@ -187,36 +186,19 @@ func main() {
 	yaz("chrome: %s", chrome)
 
 	alan := calismaAlani()
-	orta := alan.Sol + (alan.Sag-alan.Sol)/2
-	solYari := dortgen{alan.Sol, alan.Ust, orta, alan.Alt}
-	sagYari := dortgen{orta, alan.Ust, alan.Sag, alan.Alt}
 	yaz("calisma alani %+v", alan)
 
-	solPencere, err := ac(chrome, adres("UYAPEVRAK_SOL", evrakAdresi), solYari)
+	pencere, err := ac(chrome, adres("UYAPEVRAK_SOL", evrakAdresi), alan)
 	if err != nil {
 		yaz("hata: %v", err)
-	}
-	sagPencere, err2 := ac(chrome, adres("UYAPEVRAK_SAG", uyapAdresi), sagYari)
-	if err2 != nil {
-		yaz("hata: %v", err2)
-	}
-	if err != nil && err2 != nil {
-		uyar("Chrome pencereleri açılamadı. Chrome'u kapatıp programı yeniden deneyin.")
+		uyar("Chrome penceresi açılamadı. Chrome'u kapatıp programı yeniden deneyin.")
 		os.Exit(1)
 	}
 
 	// Chrome sayfa yüklenirken pencereyi bir kez daha boyutlandırabiliyor;
-	// kısa bir süre sonra yerlerini yeniden düzelt.
+	// kısa bir süre sonra yerini yeniden düzelt.
 	time.Sleep(2500 * time.Millisecond)
-	if solPencere != 0 {
-		yerlestir(solPencere, solYari)
-	}
-	if sagPencere != 0 {
-		yerlestir(sagPencere, sagYari)
-		pOnPlan.Call(uintptr(sagPencere))
-	}
-	if solPencere != 0 {
-		pOnPlan.Call(uintptr(solPencere))
-	}
+	yerlestir(pencere, alan)
+	pOnPlan.Call(uintptr(pencere))
 	yaz("bitti")
 }

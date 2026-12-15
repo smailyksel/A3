@@ -1,0 +1,33 @@
+# UYAP Evrak programini gercek bir Windows uzerinde dener. Yalnizca
+# uyap-evrak klasoru degistiginde calisir.
+name: UYAP Evrak (Windows denemesi)
+
+on:
+  push:
+    paths:
+      - 'uyap-evrak/**'
+      - '.github/workflows/uyapevrak.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: uyap-evrak/kaynak/go.mod
+          cache-dependency-path: uyap-evrak/kaynak/go.sum
+
+      - name: Kaynaktan derleme denetimi
+        working-directory: uyap-evrak/kaynak
+        run: go vet ./... ; go build -ldflags "-H windowsgui" -o $env:RUNNER_TEMP\derleme.exe .
+
+      - name: Program Windows'ta deneniyor
+        shell: pwsh
+        run: uyap-evrak/kaynak/deneme/windows.ps1

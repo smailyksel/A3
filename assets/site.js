@@ -29,7 +29,7 @@
     dugme.addEventListener("click", function () {
       var hedef = document.getElementById(dugme.getAttribute("data-hedef"));
       if (!hedef) return;
-      var metin = hedef.textContent.trim();
+      var metin = hedef.textContent.replace(/\s+/g, " ").trim();
       var yedek = function () {
         sec(hedef);
         bildir(dugme, "Seçildi");
@@ -43,4 +43,50 @@
       }
     });
   });
+
+  // Süre kutusundan ya da paylaşılan adresten gelen soruyu açık göster
+  function ac() {
+    var hedef = location.hash.indexOf("#s-") === 0 && document.getElementById(location.hash.slice(1));
+    if (!hedef) return;
+    if (arama && arama.value) { arama.value = ""; suz(); }
+    hedef.open = true;
+    hedef.scrollIntoView();
+  }
+
+  // Sorularda arama: yazılan her sözcük soruda ya da cevapta geçmeli
+  var arama = document.getElementById("soru-ara");
+  var sonuc = document.getElementById("ara-sonuc");
+  function sade(s) {
+    return s.toLocaleLowerCase("tr").replace(/ı/g, "i").replace(/ş/g, "s").replace(/ğ/g, "g")
+      .replace(/ç/g, "c").replace(/ö/g, "o").replace(/ü/g, "u");
+  }
+  function suz() {
+    var sozler = sade(arama.value).split(/\s+/).filter(Boolean);
+    var bulunan = 0;
+    document.querySelectorAll(".durum").forEach(function (durum) {
+      var baslik = durum.querySelector("h3").textContent;
+      var gorunen = 0;
+      durum.querySelectorAll("details").forEach(function (soru) {
+        var metin = sade(baslik + " " + soru.textContent);
+        var uyar = sozler.every(function (s) { return metin.indexOf(s) !== -1; });
+        soru.hidden = !uyar;
+        if (uyar) gorunen++;
+      });
+      durum.hidden = !gorunen;
+      bulunan += gorunen;
+    });
+    sonuc.textContent = !sozler.length ? "" : bulunan ? bulunan + " soru bulundu" : "Eşleşen soru yok, başka bir sözcük deneyin.";
+  }
+  if (arama) {
+    document.querySelector(".ara").hidden = false;
+    arama.addEventListener("input", suz);
+    document.querySelectorAll(".secici a, .sureler a").forEach(function (a) {
+      a.addEventListener("click", function () {
+        if (arama.value) { arama.value = ""; suz(); }
+        if (a.hash === location.hash) ac();
+      });
+    });
+  }
+  window.addEventListener("hashchange", ac);
+  ac();
 })();

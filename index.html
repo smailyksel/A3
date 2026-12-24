@@ -14,223 +14,221 @@
 <link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
-<!-- sayfa -->
-<div class="site" lang="tr" id="ust">
-  <svg class="gizli-svg" aria-hidden="true" focusable="false">
-    <symbol id="i-tel" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.2"/><path d="M10.75 18h2.5"/></symbol>
-    <symbol id="i-posta" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.6 7.2 8.4 6 8.4-6"/></symbol>
-    <symbol id="i-adres" viewBox="0 0 24 24"><path d="M12 21s-6.5-5.7-6.5-10.6a6.5 6.5 0 0 1 13 0C18.5 15.3 12 21 12 21z"/><circle cx="12" cy="10.4" r="2.3"/></symbol>
-    <symbol id="i-ceza" viewBox="0 0 24 24"><path d="M12 3.5v17M8 20.5h8M5 7h14"/><path d="M5 7 2.4 13.2a2.8 2.8 0 0 0 5.2 0L5 7zM19 7l-2.6 6.2a2.8 2.8 0 0 0 5.2 0L19 7z"/></symbol>
-    <symbol id="i-aile" viewBox="0 0 24 24"><circle cx="9" cy="12" r="5.5"/><circle cx="15" cy="12" r="5.5"/></symbol>
-    <symbol id="i-saglik" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/></symbol>
-  </svg>
-
+<div class="site" id="ust">
   <a class="atla" href="#icerik">İçeriğe geç</a>
 
   <header class="bas">
-    <div class="wrap bas-ic">
-      <a class="marka" href="#ust">Av. İsmail Savaş Yüksel</a>
-      <nav class="menu" aria-label="Bölümler">
-        <a href="#calisma-alanlari">Çalışma Alanları</a>
-        <a href="#calisma-esaslari">Çalışma Esasları</a>
-        <a href="#iletisim">İletişim</a>
-      </nav>
-      <a class="dugme dugme-ana bas-ara" href="tel:+905457170023">
-        <svg class="ikon"><use href="#i-tel"/></svg>
-        <span class="bas-ara-no">0 (545) 717 00 23</span>
-        <span class="bas-ara-kisa">Ara</span>
-      </a>
-    </div>
+    <nav class="wrap" aria-label="Bölümler">
+      <a href="#iletisim">İletişim ve ulaşım</a>
+      <a href="#sorular">Sık sorulan sorular</a>
+    </nav>
   </header>
 
   <main id="icerik">
     <section class="acilis">
-      <div class="acilis-foto" aria-hidden="true">
-        <img src="assets/img/buro-1600.webp" srcset="assets/img/buro-960.webp 960w, assets/img/buro-1600.webp 1600w" sizes="100vw" width="1600" height="900" alt="" decoding="async" fetchpriority="high">
+      <img src="assets/img/buro-1600.webp" srcset="assets/img/buro-960.webp 960w, assets/img/buro-1600.webp 1600w" sizes="(max-width: 760px) 200vw, 100vw" width="1600" height="900" alt="" fetchpriority="high">
+      <div class="wrap">
+        <p class="unvan">Avukat</p>
+        <h1><span>İsmail</span> <span>Savaş</span> <span>Yüksel</span></h1>
+        <div class="acilis-alt">
+          <p>Ankara Barosu</p>
+          <a class="dugme" href="tel:+905457170023">0 (545) 717 00 23</a>
+        </div>
       </div>
-      <div class="wrap acilis-ic">
-        <div class="acilis-yazi">
-          <p class="ust-etiket">Avukat · Ankara Barosu</p>
-          <h1>İsmail Savaş Yüksel</h1>
-          <p class="tanim">Ceza hukuku, aile hukuku ve sağlık hukuku alanlarında müdafilik ve vekalet görevi üstlenilmekte, hukuki danışmanlık hizmeti verilmektedir.</p>
-          <div class="dugmeler">
-            <a class="dugme dugme-ana" href="tel:+905457170023">
-              <svg class="ikon"><use href="#i-tel"/></svg>
-              <span>0 (545) 717 00 23</span>
-            </a>
-            <a class="dugme dugme-ikincil" href="#calisma-alanlari">Çalışma Alanları</a>
+    </section>
+
+    <section class="iletisim" id="iletisim" aria-label="İletişim ve ulaşım">
+      <div class="wrap iletisim-ic">
+        <address class="levha">
+          <i></i><i></i><i></i><i></i>
+          <span class="levha-ad">Av. İsmail Savaş Yüksel</span>
+          <span class="levha-no">75<b>/</b>7</span>
+          <span class="levha-adres" id="deger-adres">İlkbahar Mahallesi<br> Konrad Adenauer Caddesi 75/7<br> Çankaya / Ankara</span>
+        </address>
+        <ul class="yollar">
+          <li><h2>Arayın</h2><a class="buyuk" href="tel:+905457170023">0 (545) 717 00 23</a></li>
+          <li><h2>Büroya gelin</h2><div class="secenek"><a href="https://www.google.com/maps/dir/?api=1&amp;destination=%C4%B0lkbahar+Mahallesi+Konrad+Adenauer+Caddesi+75+%C3%87ankaya+Ankara" rel="noopener">Google Haritalar ile yol tarifi</a><a href="https://maps.apple.com/?daddr=%C4%B0lkbahar+Mahallesi+Konrad+Adenauer+Caddesi+75+%C3%87ankaya+Ankara" rel="noopener">Apple Haritalar ile yol tarifi</a><button class="kopya" type="button" data-hedef="deger-adres">Adresi kopyala</button></div></li>
+          <li><h2>Yazın</h2><a class="posta" href="mailto:ismailsavasyuksel@gmail.com">ismailsavasyuksel@gmail.com</a></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="sss" id="sorular" aria-labelledby="b-sorular">
+      <div class="wrap">
+        <h2 class="soru-bas" id="b-sorular">Başınıza ne geldi?</h2>
+        <nav class="secici" aria-label="Durumlar"><a href="#bosanma">Boşanıyorum</a><a href="#kira">Kira sorunum var</a><a href="#is">İşten çıkarıldım</a><a href="#icra">İcra geldi</a><a href="#miras">Yakınımı kaybettim</a><a href="#ifade">İfadeye çağrıldım</a></nav>
+
+        <div class="sureler">
+          <h3>Kaçırılmaması gereken süreler</h3>
+          <ul><li><a href="#s-senet"><strong>5 <small>gün</small></strong><span>Çek veya senetle takipte itiraz</span></a></li><li><a href="#s-itiraz"><strong>7 <small>gün</small></strong><span>İlamsız icrada ödeme emrine itiraz</span></a></li><li><a href="#s-tutuklama"><strong>2 <small>hafta</small></strong><span>Tutuklama kararına itiraz</span></a></li><li><a href="#s-iade"><strong>1 <small>ay</small></strong><span>İşe iade için arabulucuya başvuru</span></a></li><li><a href="#s-ret"><strong>3 <small>ay</small></strong><span>Mirasın reddi</span></a></li><li><a href="#s-sikayet"><strong>6 <small>ay</small></strong><span>Şikayete bağlı suçta şikayet</span></a></li></ul>
+        </div>
+
+        <div class="ara" hidden>
+          <label for="soru-ara">Sorularda ara</label>
+          <input id="soru-ara" type="search" placeholder="nafaka, depozito, tazminat" autocomplete="off">
+          <p id="ara-sonuc" role="status"></p>
+        </div>
+
+        <section class="durum" id="bosanma" aria-labelledby="b-bosanma">
+          <h3 id="b-bosanma">Boşanıyorum</h3>
+          <div class="sorular">
+            <details id="s-anlasmali">
+              <summary><span>Anlaşmalı boşanma için ne gerekir?</span></summary>
+              <div class="cevap"><p>Evliliğin en az bir yıl sürmüş olması gerekir. Eşler birlikte başvurur ya da biri diğerinin açtığı davayı kabul eder. Hakim iki tarafı da bizzat dinler; paraya ilişkin sonuçlar ile çocukların durumu hakkındaki anlaşmayı uygun bulursa boşanmaya karar verir.</p><p class="dayanak">Türk Medeni Kanunu m. 166/3</p></div>
+            </details>
+            <details id="s-istemiyor">
+              <summary><span>Eşim istemezse boşanabilir miyim?</span></summary>
+              <div class="cevap"><p>Evlilik, ortak hayatı sürdürmeniz beklenemeyecek kadar sarsılmışsa tek başınıza dava açabilirsiniz. Kusurunuz daha ağırsa eşinizin itiraz hakkı vardır. Dava reddedilir, karar kesinleştikten sonra bir yıl içinde ortak hayat yeniden kurulamazsa, eşlerden birinin istemiyle boşanmaya karar verilir.</p><p class="dayanak">Türk Medeni Kanunu m. 166</p></div>
+            </details>
+            <details id="s-nerede">
+              <summary><span>Boşanma davası nerede açılır?</span></summary>
+              <div class="cevap"><p>Eşlerden birinin yerleşim yerinde ya da davadan önce son altı aydır birlikte oturduğunuz yerde açılır.</p><p class="dayanak">Türk Medeni Kanunu m. 168</p></div>
+            </details>
+            <details id="s-nafaka">
+              <summary><span>Kim nafaka alabilir, nafaka ne zaman biter?</span></summary>
+              <div class="cevap"><p>Boşanma yüzünden yoksulluğa düşecek olan ve kusuru daha ağır olmayan eş, diğer eşin mali gücü oranında yoksulluk nafakası isteyebilir. Aylık nafaka, alan tarafın yeniden evlenmesi veya taraflardan birinin ölümüyle kendiliğinden biter. Yoksulluğun ortadan kalkması ya da evlenmeden evliymiş gibi yaşama halinde mahkeme kararıyla kaldırılır. Koşullar değişirse artırılması veya azaltılması istenebilir.</p><p class="dayanak">Türk Medeni Kanunu m. 175, 176</p></div>
+            </details>
+            <details id="s-mal">
+              <summary><span>Mallar nasıl paylaşılır?</span></summary>
+              <div class="cevap"><p>Eşler başka bir rejim seçmemişse edinilmiş mallara katılma rejimi uygulanır. Her eş, diğerinin edinilmiş mallarından borçlar çıktıktan sonra kalan değerin yarısı üzerinde hak sahibidir. Evlilikten önceki mallar, miras ve bağış kural olarak kişisel maldır, paylaşıma girmez. Zina veya hayata kast nedeniyle boşanmada hakim, kusurlu eşin payını azaltabilir veya kaldırabilir.</p><p class="dayanak">Türk Medeni Kanunu m. 202, 220, 231, 236</p></div>
+            </details>
+            <details id="s-aldatma">
+              <summary><span>Aldatma nedeniyle dava açmanın süresi var mı?</span></summary>
+              <div class="cevap"><p>Var. Zinaya dayalı boşanma davası, öğrenmeden itibaren altı ay ve her durumda eylemden itibaren beş yıl içinde açılmalıdır. Eşini affeden bu sebebe dayanamaz.</p><p class="dayanak">Türk Medeni Kanunu m. 161</p></div>
+            </details>
+            <details id="s-cocuk">
+              <summary><span>Çocuk diğer eşte kalırsa ne olur?</span></summary>
+              <div class="cevap"><p>Mahkeme, çocukla görüşme günlerini çocuğun sağlık, eğitim ve ahlak bakımından yararını esas alarak düzenler. Velayeti almayan eş, bakım ve eğitim giderlerine gücü oranında katılır. Görüşme düzenine uyulmaması, çocuğun yararına aykırı olmamak kaydıyla velayetin değiştirilmesine yol açabilir.</p><p class="dayanak">Türk Medeni Kanunu m. 182</p></div>
+            </details>
           </div>
-        </div>
-      </div>
-    </section>
-
-    <div class="wrap kunye-serit">
-      <dl class="kunye" aria-label="Büro bilgileri">
-        <div><dt>Baro</dt><dd>Ankara Barosu</dd></div>
-        <div><dt>Üniversite</dt><dd>Marmara Üniversitesi</dd></div>
-        <div><dt>Büro</dt><dd>İlkbahar Mahallesi Konrad Adenauer Caddesi 75/7 Çankaya / Ankara</dd></div>
-      </dl>
-    </div>
-
-    <section class="bolum" id="calisma-alanlari" aria-labelledby="b-alanlar">
-      <div class="wrap">
-        <div class="bolum-bas">
-          <p class="bolum-ust">Faaliyet Konuları</p>
-          <h2 id="b-alanlar">Çalışma Alanları</h2>
-          <p>Büronun faaliyet gösterdiği alanlar aşağıda özetlenmiştir. Bu bilgiler uzmanlık beyanı niteliği taşımaz.</p>
-        </div>
-
-        <ul class="alanlar">
-          <li class="alan" id="alan-ceza">
-            <span class="hale"><svg class="ikon"><use href="#i-ceza"/></svg></span>
-            <h3>Ceza Hukuku</h3>
-            <p>Soruşturma evresinden hükmün kesinleşmesine ve infaz aşamasına kadar ceza muhakemesinin her evresinde şüpheli ve sanık müdafiliği ile mağdur, şikayetçi ve katılan vekilliği üstlenilmektedir. İfade ve sorgu işlemleri, tutukluluğa itiraz, duruşmaların takibi ile istinaf ve temyiz başvuruları bu kapsamda yürütülür.</p>
-            <div class="mevzuat">
-              <span class="mevzuat-et">İlgili mevzuat</span>
-              <ul>
-                <li>5237 sayılı Türk Ceza Kanunu</li>
-                <li>5271 sayılı Ceza Muhakemesi Kanunu</li>
-                <li>5275 sayılı Ceza ve Güvenlik Tedbirlerinin İnfazı Hakkında Kanun</li>
-              </ul>
-            </div>
-          </li>
-
-          <li class="alan" id="alan-aile">
-            <span class="hale"><svg class="ikon"><use href="#i-aile"/></svg></span>
-            <h3>Aile ve Boşanma Hukuku</h3>
-            <p>Anlaşmalı ve çekişmeli boşanma davaları, velayet ve çocukla kişisel ilişki kurulması, nafaka, maddi ve manevi tazminat talepleri ile mal rejiminin tasfiyesinden doğan davalarda vekalet görevi üstlenilmektedir. Koruyucu ve önleyici tedbir kararlarına ilişkin başvurular da bu alanda takip edilir.</p>
-            <div class="mevzuat">
-              <span class="mevzuat-et">İlgili mevzuat</span>
-              <ul>
-                <li>4721 sayılı Türk Medeni Kanunu</li>
-                <li>6284 sayılı Ailenin Korunması ve Kadına Karşı Şiddetin Önlenmesine Dair Kanun</li>
-              </ul>
-            </div>
-          </li>
-
-          <li class="alan" id="alan-saglik">
-            <span class="hale"><svg class="ikon"><use href="#i-saglik"/></svg></span>
-            <h3>Sağlık Hukuku</h3>
-            <p>Tıbbi uygulama hatası iddialarına dayanan maddi ve manevi tazminat davaları ile aynı iddialar nedeniyle yürütülen ceza soruşturma ve kovuşturmaları takip edilmektedir. Aydınlatılmış onam, hasta hakları ile hekimin hukuki ve cezai sorumluluğuna ilişkin uyuşmazlıklar bu kapsamdadır.</p>
-            <div class="mevzuat">
-              <span class="mevzuat-et">İlgili mevzuat</span>
-              <ul>
-                <li>1219 sayılı Tababet ve Şuabatı San'atlarının Tarzı İcrasına Dair Kanun</li>
-                <li>3359 sayılı Sağlık Hizmetleri Temel Kanunu</li>
-                <li>Hasta Hakları Yönetmeliği</li>
-              </ul>
-            </div>
-          </li>
-        </ul>
-      </div>
-    </section>
-
-    <section class="bolum bolum-esas" id="calisma-esaslari" aria-labelledby="b-esaslar">
-      <div class="wrap">
-        <div class="bolum-bas">
-          <p class="bolum-ust">Mesleki Yükümlülükler</p>
-          <h2 id="b-esaslar">Çalışma Esasları</h2>
-          <p>Büronun çalışma düzeni, Avukatlık Kanunu'nun avukata yüklediği yükümlülüklere dayanır.</p>
-        </div>
-
-        <ul class="esaslar">
-          <li class="esas">
-            <h3>Gizlilik</h3>
-            <p>Büroya tevdi edilen ve görev dolayısıyla öğrenilen bilgiler açıklanmaz; meslek sırrı olarak korunur.</p>
-            <span class="esas-kaynak">Avukatlık Kanunu m. 36</span>
-          </li>
-          <li class="esas">
-            <h3>Özen ve Doğruluk</h3>
-            <p>Üstlenilen görev, mesleğin gerektirdiği özen, doğruluk ve onur içinde yerine getirilir.</p>
-            <span class="esas-kaynak">Avukatlık Kanunu m. 34</span>
-          </li>
-          <li class="esas">
-            <h3>Bağımsızlık</h3>
-            <p>Savunma ve vekalet görevi, mesleki bağımsızlık içinde serbestçe yürütülür.</p>
-            <span class="esas-kaynak">Avukatlık Kanunu m. 1</span>
-          </li>
-          <li class="esas">
-            <h3>Bilgilendirme</h3>
-            <p>Dosyadaki gelişmeler ve izlenecek yol hakkında müvekkile zamanında bilgi verilir.</p>
-          </li>
-        </ul>
-      </div>
-    </section>
-
-    <section class="bolum bolum-iletisim" id="iletisim" aria-labelledby="b-iletisim">
-      <div class="wrap">
-        <div class="bolum-bas">
-          <p class="bolum-ust">İletişim Bilgileri</p>
-          <h2 id="b-iletisim">Büro ve İletişim</h2>
-          <p>Görüşme ve randevu talepleriniz için aşağıdaki iletişim bilgilerini kullanabilirsiniz.</p>
-        </div>
-
-        <ul class="kanallar">
-          <li class="kanal">
-            <span class="hale"><svg class="ikon"><use href="#i-tel"/></svg></span>
-            <div class="kanal-govde">
-              <span class="kanal-et">Telefon</span>
-              <a class="kanal-deger" id="deger-telefon" href="tel:+905457170023">0 (545) 717 00 23</a>
-            </div>
-            <div class="kanal-islem">
-              <a class="mini mini-ana" href="tel:+905457170023">Ara</a>
-              <button class="mini kopya" type="button" id="kopya-telefon" data-hedef="deger-telefon">Kopyala</button>
-            </div>
-          </li>
-          <li class="kanal">
-            <span class="hale"><svg class="ikon"><use href="#i-posta"/></svg></span>
-            <div class="kanal-govde">
-              <span class="kanal-et">E-posta</span>
-              <a class="kanal-deger" id="deger-eposta" href="mailto:ismailsavasyuksel@gmail.com">ismailsavasyuksel@gmail.com</a>
-            </div>
-            <div class="kanal-islem">
-              <a class="mini mini-ana" href="mailto:ismailsavasyuksel@gmail.com">E-posta gönder</a>
-              <button class="mini kopya" type="button" id="kopya-eposta" data-hedef="deger-eposta">Kopyala</button>
-            </div>
-          </li>
-          <li class="kanal">
-            <span class="hale"><svg class="ikon"><use href="#i-adres"/></svg></span>
-            <div class="kanal-govde">
-              <span class="kanal-et">Adres</span>
-              <span class="kanal-deger" id="deger-adres">İlkbahar Mahallesi Konrad Adenauer Caddesi 75/7 Çankaya / ANKARA</span>
-            </div>
-            <div class="kanal-islem">
-              <button class="mini kopya" type="button" id="kopya-adres" data-hedef="deger-adres">Kopyala</button>
-            </div>
-          </li>
-        </ul>
-
-        <dl class="kimlik">
-          <div><dt>Avukat</dt><dd>İsmail Savaş Yüksel</dd></div>
-          <div><dt>Baro</dt><dd>Ankara Barosu</dd></div>
-          <div><dt>Üniversite</dt><dd>Marmara Üniversitesi</dd></div>
-        </dl>
+        </section>
+        <section class="durum" id="kira" aria-labelledby="b-kira">
+          <h3 id="b-kira">Kira sorunum var</h3>
+          <div class="sorular">
+            <details id="s-artis">
+              <summary><span>Kira en fazla ne kadar artırılabilir?</span></summary>
+              <div class="cevap"><p>Yenilenen dönemde artış, bir önceki kira yılının tüketici fiyat endeksindeki on iki aylık ortalamalara göre değişim oranını geçemez. Sözleşmede daha yüksek bir oran yazsa bile üst sınır budur. Beş yılı dolduran kiralarda bedeli, emsal kiralar da gözetilerek hakim belirleyebilir.</p><p class="dayanak">Türk Borçlar Kanunu m. 344</p></div>
+            </details>
+            <details id="s-sure">
+              <summary><span>Sözleşme bitince ev sahibi beni çıkarabilir mi?</span></summary>
+              <div class="cevap"><p>Yalnızca süre bitti diye çıkaramaz. Kiracı, süre bitiminden en az on beş gün önce çıkacağını bildirmezse sözleşme bir yıl uzar. On yıllık uzama süresi dolduktan sonra ev sahibi, izleyen her uzama yılının bitiminden en az üç ay önce bildirerek sebep göstermeden sözleşmeyi sona erdirebilir.</p><p class="dayanak">Türk Borçlar Kanunu m. 347</p></div>
+            </details>
+            <details id="s-ihtiyac">
+              <summary><span>Ev sahibi evde kendisi oturacaksa ne olur?</span></summary>
+              <div class="cevap"><p>Kendisi, eşi, çocukları, torunları, anne ve babası gibi yakınları için gerçekten ihtiyaç varsa dava açabilir. Belirli süreli sözleşmede dava, sürenin bitiminden başlayarak bir ay içinde açılır. Evi yeni satın alan kişi, bir ay içinde kiracıya yazılı bildirimde bulunur ve altı ay sonra dava açabilir.</p><p class="dayanak">Türk Borçlar Kanunu m. 350, 351</p></div>
+            </details>
+            <details id="s-odenmedi">
+              <summary><span>Kira ödenmezse ne olur?</span></summary>
+              <div class="cevap"><p>Ev sahibi, konut ve çatılı işyeri kiralarında en az otuz gün yazılı süre verir; bu sürede de ödenmezse sözleşmeyi feshedebilir. Kiracı bir kira yılı içinde ödememe nedeniyle iki haklı yazılı ihtara yol açmışsa, bu da ayrı bir tahliye sebebidir.</p><p class="dayanak">Türk Borçlar Kanunu m. 315, 352</p></div>
+            </details>
+            <details id="s-taahhut">
+              <summary><span>Tahliye taahhüdü imzaladım, bağlar mı?</span></summary>
+              <div class="cevap"><p>Ev teslim edildikten sonra verilmiş, belli bir tarih içeren yazılı taahhüt geçerlidir. Kiracı o tarihte çıkmazsa ev sahibi bir ay içinde icraya başvurabilir veya dava açabilir.</p><p class="dayanak">Türk Borçlar Kanunu m. 352/1</p></div>
+            </details>
+            <details id="s-depozito">
+              <summary><span>Depozito ne kadar olabilir?</span></summary>
+              <div class="cevap"><p>Konut ve çatılı işyeri kiralarında en fazla üç aylık kira bedeli kadar olabilir. Para, ev sahibinin onayı olmadan çekilmemek üzere vadeli tasarruf hesabına yatırılır.</p><p class="dayanak">Türk Borçlar Kanunu m. 342</p></div>
+            </details>
+            <details id="s-arabulucu">
+              <summary><span>Dava açmadan önce arabulucuya gitmek zorunlu mu?</span></summary>
+              <div class="cevap"><p>Kira ilişkisinden doğan uyuşmazlıklarda zorunludur. İlamsız icra yoluyla tahliyeye ilişkin hükümler bunun dışındadır. Arabulucuya gidilmeden açılan dava usulden reddedilir.</p><p class="dayanak">Arabuluculuk Kanunu m. 18/A, 18/B</p></div>
+            </details>
+          </div>
+        </section>
+        <section class="durum" id="is" aria-labelledby="b-is">
+          <h3 id="b-is">İşten çıkarıldım</h3>
+          <div class="sorular">
+            <details id="s-kidem">
+              <summary><span>Kıdem tazminatını kim alır?</span></summary>
+              <div class="cevap"><p>Aynı işverende en az bir yıl çalışmış ve sözleşmesi kanunda sayılan hallerden biriyle sona ermiş işçi alır. İşverenin ahlak ve iyiniyet kurallarına aykırılık dışındaki bir sebeple çıkarması, işçinin haklı sebeple ayrılması, askerlik, emeklilik ve kadının evlendikten sonra bir yıl içinde ayrılması bu haller arasındadır. Her tam yıl için otuz günlük ücret ödenir; tutar için kanuni bir tavan vardır.</p><p class="dayanak">1475 sayılı İş Kanunu m. 14</p></div>
+            </details>
+            <details id="s-ihbar">
+              <summary><span>İhbar süresi ne kadar?</span></summary>
+              <div class="cevap"><p>Altı aydan az çalışmada iki hafta, altı aydan bir buçuk yıla kadar dört hafta, bir buçuk yıldan üç yıla kadar altı hafta, üç yıldan fazla çalışmada sekiz haftadır. Bu süreye uymayan taraf, süreye karşılık gelen ücreti tazminat olarak öder.</p><p class="dayanak">4857 sayılı İş Kanunu m. 17</p></div>
+            </details>
+            <details id="s-iade">
+              <summary><span>İşime geri dönebilir miyim?</span></summary>
+              <div class="cevap"><p>İşyerinde en az otuz işçi çalışıyorsa, en az altı aylık kıdeminiz ve belirsiz süreli sözleşmeniz varsa işe iade isteyebilirsiniz. Fesih bildiriminin tebliğinden itibaren bir ay içinde arabulucuya başvurmak zorunludur. Anlaşma olmazsa son tutanaktan itibaren iki hafta içinde dava açılır.</p><p class="dayanak">4857 sayılı İş Kanunu m. 18, 20</p></div>
+            </details>
+            <details id="s-maas">
+              <summary><span>Maaşım ödenmiyor, ne yapabilirim?</span></summary>
+              <div class="cevap"><p>Ücretin kanuna veya sözleşmeye uygun hesaplanmaması ya da ödenmemesi, işçiye sözleşmeyi beklemeden feshetme hakkı verir. En az bir yıllık çalışma varsa bu durumda kıdem tazminatı da istenebilir.</p><p class="dayanak">4857 sayılı İş Kanunu m. 24, 1475 sayılı İş Kanunu m. 14</p></div>
+            </details>
+          </div>
+        </section>
+        <section class="durum" id="icra" aria-labelledby="b-icra">
+          <h3 id="b-icra">İcra geldi</h3>
+          <div class="sorular">
+            <details id="s-itiraz">
+              <summary><span>Ödeme emri geldi, borcum yok. Ne yapmalıyım?</span></summary>
+              <div class="cevap"><p>İlamsız takipte ödeme emrinin tebliğinden itibaren yedi gün içinde icra dairesine yazılı veya sözlü olarak itiraz edilir. Süresinde yapılan itiraz takibi durdurur. Borcun yalnızca bir kısmına itiraz ediliyorsa miktar açıkça yazılmalıdır. Senetteki imza sizin değilse bunu ayrıca belirtmeniz gerekir.</p><p class="dayanak">İcra ve İflas Kanunu m. 62, 66</p></div>
+            </details>
+            <details id="s-senet">
+              <summary><span>Takip çek veya senede dayanıyorsa süre aynı mı?</span></summary>
+              <div class="cevap"><p>Hayır, daha kısadır. Kambiyo senetlerine özgü takipte imzaya veya borca itiraz, beş gün içinde dilekçeyle icra mahkemesine yapılır. İcra dairesine yapılan itiraz bunun yerine geçmez.</p><p class="dayanak">İcra ve İflas Kanunu m. 168</p></div>
+            </details>
+            <details id="s-maashaciz">
+              <summary><span>Maaşımın ne kadarı haczedilir?</span></summary>
+              <div class="cevap"><p>İcra memuru, borçlu ve ailesinin geçimi için gerekli gördüğü miktarı ayırır, kalanı haczeder. Haczedilen kısım maaşın dörtte birinden az olamaz. Birden fazla haciz varsa sıraya konur; öndeki bitmeden sonraki için kesinti başlamaz.</p><p class="dayanak">İcra ve İflas Kanunu m. 83</p></div>
+            </details>
+          </div>
+        </section>
+        <section class="durum" id="miras" aria-labelledby="b-miras">
+          <h3 id="b-miras">Yakınımı kaybettim</h3>
+          <div class="sorular">
+            <details id="s-ret">
+              <summary><span>Miras borç içindeyse ne yapmalıyım?</span></summary>
+              <div class="cevap"><p>Miras üç ay içinde reddedilebilir. Süre, yasal mirasçılar için kural olarak ölümün öğrenilmesiyle başlar. Ret, sulh hukuk mahkemesine kayıtsız ve şartsız, sözlü veya yazılı beyanla yapılır. Ölüm tarihinde borçlarını ödeyemeyecek durumda olduğu açıkça belliyse veya resmen tespit edilmişse miras reddedilmiş sayılır.</p><p class="dayanak">Türk Medeni Kanunu m. 605, 606, 609</p></div>
+            </details>
+            <details id="s-es">
+              <summary><span>Sağ kalan eşin payı ne kadar?</span></summary>
+              <div class="cevap"><p>Çocuklarla birlikte mirasçı olursa dörtte bir, ölenin anne ve babası ya da onların çocuklarıyla birlikte olursa yarısı, büyük anne ve büyük babalarla veya onların çocuklarıyla birlikte olursa dörtte üçüdür. Bunların hiçbiri yoksa mirasın tamamı eşe kalır.</p><p class="dayanak">Türk Medeni Kanunu m. 499</p></div>
+            </details>
+            <details id="s-sakli">
+              <summary><span>Vasiyetle mirastan tamamen çıkarılabilir miyim?</span></summary>
+              <div class="cevap"><p>Çocuklar ve torunlar, anne, baba ve eş için kanun bir saklı pay korur. Bu pay altsoy için yasal payın yarısı, anne ve babadan her biri için dörtte biridir. Eş için, altsoy veya anne baba zümresiyle birlikteyse yasal payın tamamı, diğer hallerde dörtte üçüdür. Kanundaki mirasçılıktan çıkarma sebepleri ayrıca değerlendirilir.</p><p class="dayanak">Türk Medeni Kanunu m. 506</p></div>
+            </details>
+          </div>
+        </section>
+        <section class="durum" id="ifade" aria-labelledby="b-ifade">
+          <h3 id="b-ifade">İfadeye çağrıldım</h3>
+          <div class="sorular">
+            <details id="s-haklar">
+              <summary><span>İfade verirken haklarım neler?</span></summary>
+              <div class="cevap"><p>Size yüklenen suçun anlatılması, susma, avukat yardımından yararlanma ve lehinize delil toplanmasını isteme hakkınız vardır. Avukat ifade boyunca yanınızda olabilir. Avukat seçecek durumda değilseniz ve isterseniz baro bir avukat görevlendirir. Kimliğinize ilişkin soruları ise doğru cevaplamak zorundasınız.</p><p class="dayanak">Ceza Muhakemesi Kanunu m. 147, 149</p></div>
+            </details>
+            <details id="s-gozalti">
+              <summary><span>Gözaltı en fazla ne kadar sürer?</span></summary>
+              <div class="cevap"><p>Kural olarak yakalama anından itibaren yirmi dört saattir; hakime götürülmek için gereken yol süresi buna eklenir ve on iki saati geçemez. Toplu işlenen suçlarda savcı, her defasında bir günü geçmemek üzere üç gün daha uzatabilir. Bazı suçlarda özel süreler uygulanabilir. Gözaltına karşı eşiniz, yakın kan hısımlarınız veya avukatınız sulh ceza hakimine başvurabilir.</p><p class="dayanak">Ceza Muhakemesi Kanunu m. 91</p></div>
+            </details>
+            <details id="s-tutuklama">
+              <summary><span>Tutuklama kararına nasıl itiraz edilir?</span></summary>
+              <div class="cevap"><p>Kararın öğrenilmesinden itibaren iki hafta içinde, kararı veren hakimliğe dilekçeyle ya da zabıt katibine beyanla itiraz edilir. Sulh ceza hakimliğinin tutuklama kararına itirazı kural olarak asliye ceza mahkemesi hakimi inceler.</p><p class="dayanak">Ceza Muhakemesi Kanunu m. 268</p></div>
+            </details>
+            <details id="s-sikayet">
+              <summary><span>Şikayet için süre var mı, vazgeçersem ne olur?</span></summary>
+              <div class="cevap"><p>Şikayete bağlı suçlarda süre, fiilin ve failin öğrenilmesinden itibaren altı aydır. Hakarette bu süre her durumda fiilden itibaren iki yılı geçemez. Vazgeçme kural olarak davayı düşürür; hüküm kesinleştikten sonra vazgeçmek cezanın infazını durdurmaz.</p><p class="dayanak">Türk Ceza Kanunu m. 73</p></div>
+            </details>
+          </div>
+        </section>
+        <p class="uyari">Cevaplar genel bilgidir, hukuki görüş yerine geçmez. Süreler ve sonuç olayın özelliklerine göre değişebilir. Kanun metinleri 24 Aralık 2026 tarihinde kontrol edilmiştir.</p>
       </div>
     </section>
   </main>
 
   <footer class="alt">
-    <div class="wrap alt-ic">
-      <div class="alt-kimlik">
-        <p class="alt-ad">Av. İsmail Savaş Yüksel</p>
-        <p>Ankara Barosu</p>
-        <p>İlkbahar Mahallesi Konrad Adenauer Caddesi 75/7 Çankaya / ANKARA</p>
-      </div>
-      <div class="alt-not">
-        <p>Bu sitedeki bilgiler bilgilendirme amacı taşır; hukuki görüş veya tavsiye niteliğinde değildir.</p>
-        <p>Site içeriği Avukatlık Kanunu ve Türkiye Barolar Birliği Reklam Yasağı Yönetmeliği gözetilerek hazırlanmıştır. Sitede çerez ve izleme aracı kullanılmamaktadır.</p>
-        <p class="alt-yil">© <span id="yil">2026</span> İsmail Savaş Yüksel</p>
-      </div>
+    <div class="wrap">
+      <p>© <span id="yil">2026</span> Av. İsmail Savaş Yüksel, Ankara Barosu, Marmara Üniversitesi</p>
+      <p>Sitede çerez ve izleme aracı kullanılmamaktadır.</p>
     </div>
   </footer>
 
   <nav class="alt-cubuk" aria-label="Hızlı iletişim">
-    <a href="tel:+905457170023"><svg class="ikon"><use href="#i-tel"/></svg><span>Ara</span></a>
-    <a href="mailto:ismailsavasyuksel@gmail.com"><svg class="ikon"><use href="#i-posta"/></svg><span>E-posta</span></a>
-    <a href="#iletisim"><svg class="ikon"><use href="#i-adres"/></svg><span>Adres</span></a>
+    <a href="tel:+905457170023">Ara</a>
+    <a href="#iletisim">Yol tarifi</a>
+    <a href="#sorular">Sorular</a>
   </nav>
 </div>
 <script src="assets/site.js" defer></script>
-<!-- /sayfa -->
 </body>
 </html>

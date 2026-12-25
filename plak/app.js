@@ -1,5 +1,5 @@
 'use strict';
-const SURUM_NO = 5; // sw.js içindeki SURUM ve index.html içindeki ?v= ile birlikte artırılır
+const SURUM_NO = 6; // sw.js içindeki SURUM ve index.html içindeki ?v= ile birlikte artırılır
 const $ = s => document.querySelector(s);
 const mod = (a, n) => ((a % n) + n) % n;
 
@@ -12,6 +12,15 @@ const RENKLER = [
   ['#35505f', '#17262f', '#a5c3d3'],
 ];
 const TURLER = { mp3: 'audio/mpeg', m4a: 'audio/mp4', aac: 'audio/aac', wav: 'audio/wav', flac: 'audio/flac', aif: 'audio/aiff', aiff: 'audio/aiff', caf: 'audio/x-caf', ogg: 'audio/ogg', opus: 'audio/ogg', mp4: 'audio/mp4', m4v: 'audio/mp4', mov: 'video/quicktime' };
+
+/* Olay sayaçları: yalnızca bu cihazda durur, bilgi satırında gösterilir.
+   Şarkıların hiç eklenmediği ile sonradan kaybolduğu durumu ayırır. */
+let gunluk = {};
+try { gunluk = JSON.parse(localStorage.getItem('plak-gunluk')) || {}; } catch { /* ilk açılış */ }
+function say(ad, n = 1) {
+  gunluk[ad] = (gunluk[ad] || 0) + n;
+  try { localStorage.setItem('plak-gunluk', JSON.stringify(gunluk)); } catch { /* sayaç tutulamaz */ }
+}
 
 /* ---------- Depo ---------- */
 let depo = null;
@@ -385,9 +394,10 @@ function bildir(metin, geriAl) {
 }
 
 /* ---------- Dosya ekleme ---------- */
-document.querySelectorAll('[data-ekle]').forEach(d => { d.onclick = () => $('#sec').click(); });
+document.querySelectorAll('[data-ekle]').forEach(d => { d.onclick = () => { say('basma'); $('#sec').click(); }; });
 $('#sec').addEventListener('change', async e => {
   const dosyalar = [...e.target.files];
+  say('dosya', dosyalar.length);
   if (dosyalar.length) await ekle(dosyalar);
   e.target.value = ''; // okuma bitmeden boşaltılırsa seçilen dosyalar kapanabilir
 });
@@ -457,10 +467,14 @@ async function dosyalariEkle(dosyalar) {
       e.kapak = await kapakHazirla(e.kapak);
       const s = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8), ...e, dosya: d.name, boy: d.size, tur: TURLER[uz] || d.type, no: (sarkilar.at(-1)?.no ?? 0) + 1 };
       await yaz(s, veri);
+      // Yazıldı denen şarkı geri okunarak doğrulanır.
+      if ((await islem('readonly', (a, b) => b.get(s.id)))?.byteLength !== d.size) throw new DOMException('', 'KayıtTutmadı');
+      say('eklenen');
       sarkilar.push(s);
       yeni.push(s.id);
       if (!s.kapak && (d.type.startsWith('video/') || /^(mp4|m4v|mov)$/.test(uz))) videolar.push([s, d]);
     } catch (h) {
+      say('hata');
       if (h?.name === 'QuotaExceededError') { dolu = true; break; }
       olmayan.push(`“${kisalt(d.name, 28)}” okunamadı (${h?.name || 'hata'}).`);
     }
@@ -524,6 +538,7 @@ async function sil(id) {
     veri = await islem('readonly', (a, b) => b.get(id));
     await islem('readwrite', (a, b) => { a.delete(id); b.delete(id); });
     await yedek.sil(id);
+    say('silinen');
   } catch { bildir('Şarkı silinemedi.'); return; }
   gecisiBitir();
   sarkilar = sarkilar.filter(q => q !== s);
@@ -594,7 +609,8 @@ async function bilgiYaz() {
     navigator.storage?.persisted?.().catch(() => null), navigator.storage?.estimate?.().catch(() => null), yedek.kimlikler()]);
   const ekran = navigator.standalone || matchMedia('(display-mode: standalone)').matches ? 'ana ekran' : 'tarayıcı';
   const metin = [`Sürüm ${SURUM_NO}`, ekran, `açılış ${acilis}`, `şarkı ${sarkilar.length}`, `yedek ${y.length}`,
-    kurtarilan && `kurtarılan ${kurtarilan}`, `kalıcı ${kalici ? 'evet' : 'hayır'}`, alan && `${Math.round((alan.usage || 0) / 1e6)} MB`].filter(Boolean).join(' · ');
+    kurtarilan && `kurtarılan ${kurtarilan}`, `kalıcı ${kalici ? 'evet' : 'hayır'}`, alan && `${Math.round((alan.usage || 0) / 1e6)} MB`,
+    ...['basma', 'dosya', 'eklenen', 'hata', 'silinen', 'kayıp'].map(ad => `${ad} ${gunluk[ad] || 0}`)].filter(Boolean).join(' · ');
   document.querySelectorAll('[data-bilgi]').forEach(p => { p.textContent = metin; });
 }
 function sirayiKur(kayitli, id) {
@@ -650,6 +666,7 @@ function sirayiKur(kayitli, id) {
   sarkilar.forEach(s => { if (gelen.has(s.id)) s.kapak = gelen.get(s.id).kapak; });
   const kalan = sarkilar.filter(s => gelen.has(s.id) || !onceki.has(s.id)); // bu arada eklenenler kalır
   const eksik = kayitlar.filter(s => !bul(s.id));
+  if (kalan.length < sarkilar.length) say('kayıp', sarkilar.length - kalan.length);
   const degisti = eksik.length || kalan.length !== sarkilar.length;
   if (degisti) {
     sarkilar = [...kalan, ...eksik].sort((a, b) => a.no - b.no);

@@ -1,0 +1,472 @@
+'use strict';
+const $ = s => document.querySelector(s);
+const mod = (a, n) => ((a % n) + n) % n;
+
+/* Plak renkleri: gövde, kenar, etiket, ışık alan yer. Her geçişte bir sonrakine
+   ilerlenir; yan yana gelenler birbirinden belirgin biçimde farklıdır. */
+const RENKLER = [
+  ['#4a2390', '#221043', '#a987ec', '#6b35bd'], ['#0f6170', '#062a33', '#5cc3cd', '#1b8c9c'], ['#7a1940', '#350819', '#ec7f9f', '#b02a5c'],
+  ['#1a5f43', '#08291c', '#69c79c', '#2a8d64'], ['#7d411a', '#361a07', '#eba566', '#b36228'], ['#224da6', '#0f2350', '#85acf5', '#3a6fd6'],
+  ['#7a1f79', '#350b36', '#e283dc', '#a935a6'], ['#6a6017', '#2c2707', '#d9cb63', '#978a28'], ['#8b2b26', '#3b0f0d', '#f28d82', '#c04740'],
+  ['#3d5d6e', '#17262f', '#a5c3d3', '#5f889c'],
+];
+const TURLER = { mp3: 'audio/mpeg', m4a: 'audio/mp4', aac: 'audio/aac', wav: 'audio/wav', flac: 'audio/flac', aif: 'audio/aiff', aiff: 'audio/aiff', caf: 'audio/x-caf', ogg: 'audio/ogg', opus: 'audio/ogg' };
+
+/* ---------- Depo ---------- */
+const depo = new Promise((coz, red) => {
+  const i = indexedDB.open('plak', 1);
+  i.onupgradeneeded = () => { i.result.createObjectStore('sarki', { keyPath: 'id' }); i.result.createObjectStore('ses'); };
+  i.onsuccess = () => coz(i.result);
+  i.onerror = () => red(i.error);
+});
+async function islem(kip, is) {
+  const t = (await depo).transaction(['sarki', 'ses'], kip);
+  const istek = is(t.objectStore('sarki'), t.objectStore('ses'));
+  return new Promise((coz, red) => {
+    t.oncomplete = () => coz(istek && istek.result);
+    t.onabort = t.onerror = () => red(t.error);
+  });
+}
+const yaz = (s, ses) => islem('readwrite', (a, b) => { a.put(s); if (ses) b.put(ses, s.id); });
+
+/* ---------- Durum ---------- */
+let sarkilar = [];      // eklenme sırasıyla
+let sira = [];          // çalma sırası (şarkı kimlikleri)
+let yer = 0;            // sira içindeki konum
+let renk = 0;           // her geçişte bir artar ya da azalır
+let karisik = false;
+let bekleyenSure = 0;   // açılışta kaldığı yerden sürdürmek için
+const ses = new Audio();
+ses.preload = 'auto';
+const azHareket = matchMedia('(prefers-reduced-motion: reduce)');
+const bul = id => sarkilar.find(s => s.id === id);
+const simdiki = () => bul(sira[yer]);
+
+function durumYaz() {
+  try { localStorage.setItem('plak', JSON.stringify({ id: sira[yer], sira, renk, karisik, sure: ses.currentTime || bekleyenSure })); } catch { /* saklanamazsa baştan başlar */ }
+}
+
+/* ---------- Sahne: üç plak (önceki, çalan, sonraki) ---------- */
+const sahne = $('#sahne');
+sahne.innerHTML = [-1, 0, 1].map(() => '<div class="plak"><div class="govde"></div><canvas></canvas><div class="parlak"></div><div class="gobek"><svg viewBox="0 0 74 74"><circle cx="37" cy="37" r="33.5" fill="none" stroke="#0a1230" stroke-opacity=".45" stroke-width=".7"/><text x="37" y="23.5" font-size="6.5" font-weight="800"></text><text x="37" y="57" font-size="4.8" font-weight="700"></text></svg><img alt="" hidden></div></div>').join('');
+let plaklar = [...sahne.children];
+const parilti = new Parilti(plaklar.map(p => p.querySelector('canvas')));
+const kapaklar = new Map();
+function kapakAl(s) {
+  if (!s?.kapak) return '';
+  if (!kapaklar.has(s.id)) kapaklar.set(s.id, URL.createObjectURL(new Blob([s.kapak], { type: 'image/jpeg' })));
+  return kapaklar.get(s.id);
+}
+const kisalt = (s, n) => s.length > n ? s.slice(0, n - 1).trimEnd() + '…' : s;
+
+function aralik() { const c = plaklar[0].offsetWidth, m = plaklar[0].offsetLeft + c / 2; return Math.max(c * 1.04, innerWidth - m + c / 2 + 30); }
+function yerlestir(dx, gecis) {
+  const ara = aralik();
+  parilti.it(dx);
+  plaklar.forEach((p, k) => {
+    const x = (k - 1) * ara + dx;
+    p.style.transition = gecis ? 'transform .43s cubic-bezier(.3,.7,.3,1)' : 'none';
+    p.style.transform = `translate3d(${x}px,0,0) rotate(${x / 16}deg)`;
+  });
+}
+function etiketYaz(p, s) {
+  const [ad, kim] = p.querySelectorAll('text'), img = p.querySelector('img'), u = kapakAl(s);
+  ad.textContent = s ? kisalt(s.ad, 15) : '';
+  kim.textContent = s ? kisalt(s.kim, 19) : '';
+  if (u && img.getAttribute('src') !== u) img.src = u;
+  img.hidden = !u;
+}
+function plaklariBoya() {
+  plaklar.forEach((p, k) => {
+    const no = mod(renk + k - 1, RENKLER.length);
+    ['--a', '--k', '--b', '--p'].forEach((ad, i) => p.style.setProperty(ad, RENKLER[no][i]));
+    etiketYaz(p, sira.length ? bul(sira[mod(yer + k - 1, sira.length)]) : null);
+    parilti.renkVer(p.querySelector('canvas'), no, RENKLER[no][2]);
+  });
+  isikVer();
+  parilti.orta = plaklar[1].querySelector('canvas');
+}
+function isikVer() {
+  const r = RENKLER[mod(renk, RENKLER.length)];
+  $('.isik').style.setProperty('--a', r[0]);
+  $('.isik').style.setProperty('--p', r[3]);
+}
+/* İğne yalnızca çalarken ve plak yerindeyken iner. */
+function igne() { document.body.toggleAttribute('data-igne', !ses.paused && !bekleyen && !tutma); }
+
+/* ---------- Ses ---------- */
+const adresler = new Map(); // şarkı kimliği -> blob adresi (yalnızca önceki, çalan, sonraki)
+const yuklenen = new Map();
+function adresAl(id) {
+  if (adresler.has(id)) return Promise.resolve(adresler.get(id));
+  if (!yuklenen.has(id)) {
+    yuklenen.set(id, islem('readonly', (a, b) => b.get(id)).then(veri => {
+      if (!veri) throw new Error('ses yok');
+      const u = URL.createObjectURL(new Blob([veri], { type: bul(id)?.tur || 'audio/mpeg' }));
+      adresler.set(id, u);
+      return u;
+    }).finally(() => yuklenen.delete(id)));
+  }
+  return yuklenen.get(id);
+}
+/* Komşular önceden hazırlanır: ekran kilitliyken şarkı bittiğinde sıradaki
+   beklemeden başlamalı, yoksa iOS uygulamayı uyutur. */
+function komsulariHazirla() {
+  const n = sira.length;
+  if (!n) return;
+  const gerek = new Set([yer, yer + 1, yer - 1].map(i => sira[mod(i, n)]));
+  for (const [id, u] of adresler) if (!gerek.has(id)) { URL.revokeObjectURL(u); adresler.delete(id); }
+  gerek.forEach(id => adresAl(id).catch(() => {}));
+}
+let yukNo = 0;
+function sesiKoy(cal) {
+  const s = simdiki(), no = ++yukNo;
+  if (!s) return;
+  const koy = u => { ses.src = u; if (cal) oynat(); komsulariHazirla(); };
+  if (adresler.has(s.id)) koy(adresler.get(s.id));
+  else {
+    ses.pause();
+    adresAl(s.id).then(u => { if (no === yukNo) koy(u); }).catch(() => { if (no === yukNo) bildir(`“${s.ad}” okunamadı. Silip yeniden ekleyin.`); });
+  }
+}
+function oynat() {
+  if (ses.src) ses.play().catch(h => { if (h.name === 'NotAllowedError') bildir('Başlatmak için çal düğmesine dokunun.'); });
+}
+const calDur = () => { if (ses.paused) oynat(); else ses.pause(); };
+
+/* ---------- Şarkı değiştirme ---------- */
+let bekleyen = null, bekleyenYon = 0, tutma = null;
+function gecisiBitir() {
+  if (!bekleyen) return;
+  clearTimeout(bekleyen);
+  bekleyen = null;
+  yerineKoy(bekleyenYon);
+}
+/* Gelen plak ortadaki olur, giden plak öbür yana geçip yeniden boyanır. */
+function yerineKoy(yon) {
+  if (yon > 0) plaklar.push(plaklar.shift());
+  else plaklar.unshift(plaklar.pop());
+  plaklariBoya();
+  yerlestir(0, false);
+  igne();
+}
+function git(yon) {
+  if (!sira.length) return;
+  gecisiBitir();
+  yer = mod(yer + yon, sira.length);
+  renk += yon;
+  bekleyenSure = 0;
+  sesiKoy(true);
+  yaziGuncelle();
+  if (azHareket.matches || document.hidden) yerineKoy(yon);
+  else {
+    bekleyenYon = yon;
+    bekleyen = setTimeout(gecisiBitir, 440);
+    isikVer();
+    yerlestir(-yon * aralik(), true);
+    igne();
+  }
+  durumYaz();
+}
+function sec(id) {
+  const i = sira.indexOf(id);
+  if (i < 0) return;
+  if (i === yer) { oynat(); return; }
+  gecisiBitir();
+  yer = mod(i - 1, sira.length); // seçilen plak sağdan gelsin
+  sagdakiniHazirla();
+  git(1);
+}
+/* Listeden seçimde: sağdaki plak seçilen şarkı olur, ortadaki yerinde kalır. */
+function sagdakiniHazirla() { etiketYaz(plaklar[2], bul(sira[mod(yer + 1, sira.length)])); }
+
+sahne.addEventListener('pointerdown', e => {
+  if (!sira.length || tutma || !e.isPrimary) return;
+  gecisiBitir();
+  tutma = { x: e.clientX, t: e.timeStamp, dx: 0 };
+  sahne.setPointerCapture(e.pointerId);
+  igne();
+});
+sahne.addEventListener('pointermove', e => {
+  if (!tutma || !e.isPrimary) return;
+  tutma.dx = e.clientX - tutma.x;
+  yerlestir(tutma.dx, false);
+});
+function birak(e) {
+  if (!tutma || !e.isPrimary) return;
+  const { dx, t } = tutma, hiz = Math.abs(dx) / Math.max(1, e.timeStamp - t);
+  tutma = null;
+  if (e.type === 'pointerup' && (Math.abs(dx) > 70 || (Math.abs(dx) > 24 && hiz > .4))) git(dx < 0 ? 1 : -1);
+  else yerlestir(0, !azHareket.matches);
+  igne();
+}
+sahne.addEventListener('pointerup', birak);
+sahne.addEventListener('pointercancel', birak);
+addEventListener('resize', () => { if (!tutma) { gecisiBitir(); parilti.boyutla(); yerlestir(0, false); } });
+
+/* ---------- Yazılar ve süre ---------- */
+const saat = t => { t = Math.floor(t || 0); const s = Math.floor(t / 3600), d = Math.floor(t / 60) % 60, sn = String(t % 60).padStart(2, '0'); return s ? `${s}:${String(d).padStart(2, '0')}:${sn}` : `${d}:${sn}`; };
+const cubuk = $('#cubuk');
+let suruyor = false;
+function sureGuncelle() {
+  const top = Number.isFinite(ses.duration) && ses.duration || simdiki()?.sure || 0;
+  const t = suruyor ? cubuk.value / 1000 * top : bekleyenSure || ses.currentTime;
+  if (!suruyor) cubuk.value = top ? t / top * 1000 : 0;
+  cubuk.style.setProperty('--y', (top ? t / top * 100 : 0) + '%');
+  cubuk.setAttribute('aria-valuetext', `${saat(t)} / ${saat(top)}`);
+  $('.kol').style.setProperty('--aci', 10 + (top ? t / top : 0) * 11 + 'deg');
+  $('#gecen').textContent = saat(t);
+  $('#toplam').textContent = saat(top);
+}
+function yaziGuncelle() {
+  const s = simdiki();
+  document.body.dataset.durum = s ? 'dolu' : 'bos';
+  if (!s) { document.title = 'Plak'; if ('mediaSession' in navigator) navigator.mediaSession.metadata = null; return; }
+  $('#ad').textContent = s.ad;
+  $('#ad').classList.toggle('uzun', s.ad.length > 22);
+  $('#kim').textContent = s.kim;
+  document.title = s.ad;
+  if ('mediaSession' in navigator) {
+    navigator.mediaSession.metadata = new MediaMetadata({ title: s.ad, artist: s.kim, artwork: [s.kapak ? { src: kapakAl(s), sizes: '512x512', type: 'image/jpeg' } : { src: new URL('icons/icon-512.png', location.href).href, sizes: '512x512', type: 'image/png' }] });
+  }
+  sureGuncelle();
+  if ($('#pencere').open) listeCiz();
+}
+cubuk.addEventListener('input', () => { suruyor = true; sureGuncelle(); });
+cubuk.addEventListener('change', () => {
+  suruyor = false;
+  if (Number.isFinite(ses.duration)) { bekleyenSure = 0; ses.currentTime = cubuk.value / 1000 * ses.duration; }
+  sureGuncelle();
+});
+
+function konumBildir() {
+  if (!navigator.mediaSession?.setPositionState || !Number.isFinite(ses.duration)) return;
+  try { navigator.mediaSession.setPositionState({ duration: ses.duration, position: Math.min(ses.currentTime, ses.duration), playbackRate: 1 }); } catch { /* desteklenmiyor */ }
+}
+let sonKayit = 0;
+ses.addEventListener('timeupdate', () => {
+  sureGuncelle();
+  if (Math.abs(ses.currentTime - sonKayit) > 5) { sonKayit = ses.currentTime; durumYaz(); }
+});
+ses.addEventListener('loadedmetadata', () => {
+  if (bekleyenSure) { if (bekleyenSure < ses.duration - 2) ses.currentTime = bekleyenSure; bekleyenSure = 0; }
+  const s = simdiki();
+  if (s && !s.sure && Number.isFinite(ses.duration)) { s.sure = ses.duration; yaz(s).catch(() => {}); }
+  sureGuncelle();
+  konumBildir();
+});
+ses.addEventListener('seeked', konumBildir);
+function calmaDurumu() {
+  const c = !ses.paused;
+  document.body.toggleAttribute('data-caliyor', c);
+  parilti.donus(c);
+  igne();
+  $('#cal').setAttribute('aria-label', c ? 'Duraklat' : 'Çal');
+  $('#calSimge').setAttribute('href', c ? '#i-dur' : '#i-cal');
+  if ('mediaSession' in navigator) navigator.mediaSession.playbackState = c ? 'playing' : 'paused';
+  konumBildir();
+  durumYaz();
+}
+ses.addEventListener('play', calmaDurumu);
+ses.addEventListener('pause', calmaDurumu);
+ses.addEventListener('ended', () => git(1));
+ses.addEventListener('error', () => {
+  ses.pause();
+  calmaDurumu();
+  document.body.removeAttribute('data-caliyor');
+  document.body.removeAttribute('data-igne');
+  parilti.donus(false);
+  const s = simdiki();
+  if (s && ses.src) bildir(`“${s.ad}” çalınamadı. Dosya bozuk, korumalı ya da biçimi desteklenmiyor.`);
+});
+
+$('#cal').onclick = calDur;
+$('#ileri').onclick = () => git(1);
+$('#geri').onclick = () => git(-1);
+if ('mediaSession' in navigator) {
+  const tuslar = { play: oynat, pause: () => ses.pause(), nexttrack: () => git(1), previoustrack: () => git(-1), seekto: a => { ses.currentTime = a.seekTime; } };
+  for (const [k, f] of Object.entries(tuslar)) try { navigator.mediaSession.setActionHandler(k, f); } catch { /* desteklenmiyor */ }
+}
+addEventListener('keydown', e => {
+  if ($('#pencere').open || e.target.closest?.('button, input')) return;
+  if (e.key === ' ') { e.preventDefault(); if (sira.length) calDur(); }
+  else if (e.key === 'ArrowRight') git(1);
+  else if (e.key === 'ArrowLeft') git(-1);
+});
+addEventListener('pagehide', durumYaz);
+
+/* ---------- Bildirim ---------- */
+let bildirimSaati;
+function bildir(metin, geriAl) {
+  const k = $('#bildirim'), d = k.querySelector('button');
+  k.querySelector('span').textContent = metin;
+  d.hidden = !geriAl;
+  d.onclick = () => { kapat(); geriAl(); };
+  const kapat = () => { if (k.matches(':popover-open')) k.hidePopover(); };
+  clearTimeout(bildirimSaati);
+  if (!k.showPopover) return;
+  kapat();
+  // Açık pencerenin dışındaki öğelere dokunulamaz; bildirim onun içine konur.
+  ($('#pencere').open ? $('#pencere') : document.body).append(k);
+  k.showPopover();
+  bildirimSaati = setTimeout(kapat, 5500);
+}
+
+/* ---------- Dosya ekleme ---------- */
+document.querySelectorAll('[data-ekle]').forEach(d => { d.onclick = () => $('#sec').click(); });
+$('#sec').addEventListener('change', async e => {
+  const dosyalar = [...e.target.files];
+  e.target.value = '';
+  if (dosyalar.length) await ekle(dosyalar);
+});
+function karistir(dizi) {
+  for (let i = dizi.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [dizi[i], dizi[j]] = [dizi[j], dizi[i]]; }
+  return dizi;
+}
+/* Kapak kare kırpılır ve küçültülür; plağın etiketine ve kilit ekranına konur. */
+async function kapakHazirla(ham) {
+  if (!ham) return undefined;
+  const u = URL.createObjectURL(new Blob([ham]));
+  try {
+    const i = new Image();
+    i.src = u;
+    await i.decode();
+    const k = Math.min(i.naturalWidth, i.naturalHeight), t = document.createElement('canvas');
+    t.width = t.height = 512;
+    t.getContext('2d').drawImage(i, (i.naturalWidth - k) / 2, (i.naturalHeight - k) / 2, k, k, 0, 0, 512, 512);
+    const b = await new Promise(c => t.toBlob(c, 'image/jpeg', .86));
+    return b ? await b.arrayBuffer() : undefined;
+  } catch { return undefined; } finally { URL.revokeObjectURL(u); }
+}
+async function ekle(dosyalar) {
+  const ilk = !sira.length, yeni = [];
+  let ayni = 0, olmayan = 0, dolu = false;
+  if (dosyalar.length > 1) bildir(`${dosyalar.length} dosya ekleniyor…`);
+  for (const d of dosyalar) {
+    const uz = d.name.split('.').pop().toLowerCase();
+    if (!d.type.startsWith('audio/') && !TURLER[uz]) { olmayan++; continue; }
+    if (sarkilar.some(s => s.dosya === d.name && s.boy === d.size)) { ayni++; continue; }
+    try {
+      const veri = await d.arrayBuffer();
+      const e = etiketOku(veri, d.name);
+      e.kapak = await kapakHazirla(e.kapak);
+      const s = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8), ...e, dosya: d.name, boy: d.size, tur: TURLER[uz] || d.type, no: (sarkilar.at(-1)?.no ?? 0) + 1 };
+      await yaz(s, veri);
+      sarkilar.push(s);
+      yeni.push(s.id);
+    } catch (h) {
+      if (h?.name === 'QuotaExceededError') { dolu = true; break; }
+      olmayan++;
+    }
+  }
+  if (yeni.length) {
+    sira.push(...(karisik ? karistir([...yeni]) : yeni));
+    if (ilk) { yer = 0; sesiKoy(false); }
+    gecisiBitir();
+    plaklariBoya();
+    komsulariHazirla();
+    navigator.storage?.persist?.().catch(() => {});
+    durumYaz();
+  }
+  yaziGuncelle();
+  if ($('#pencere').open) listeCiz();
+  bildir([yeni.length && `${yeni.length} şarkı eklendi.`, ayni && `${ayni} şarkı zaten vardı.`, olmayan && `${olmayan} dosya eklenemedi.`, dolu && 'Cihazda yer kalmadığı için ekleme durdu.'].filter(Boolean).join(' '));
+}
+
+/* ---------- Liste ---------- */
+function listeCiz() {
+  const l = $('#liste'), kay = l.scrollTop;
+  l.replaceChildren(...sira.map((id, i) => {
+    const s = bul(id), li = document.createElement('li');
+    li.innerHTML = '<button type="button" class="satir"><span></span><span class="alt"></span></button><button type="button" class="sil"><svg viewBox="0 0 24 24"><use href="#i-kapat"/></svg></button>';
+    const [b, x] = li.children;
+    b.children[0].textContent = s.ad;
+    b.children[1].textContent = [s.kim, s.sure && saat(s.sure)].filter(Boolean).join(' · ');
+    if (i === yer) b.setAttribute('aria-current', 'true');
+    b.onclick = () => { $('#pencere').close(); sec(id); };
+    x.setAttribute('aria-label', `${s.ad} şarkısını sil`);
+    x.onclick = () => sil(id);
+    return li;
+  }));
+  l.scrollTop = kay;
+}
+async function sil(id) {
+  const s = bul(id), i = sira.indexOf(id);
+  if (i < 0) return;
+  const caliyordu = !ses.paused, buydu = i === yer;
+  let veri;
+  try {
+    veri = await islem('readonly', (a, b) => b.get(id));
+    await islem('readwrite', (a, b) => { a.delete(id); b.delete(id); });
+  } catch { bildir('Şarkı silinemedi.'); return; }
+  gecisiBitir();
+  sarkilar = sarkilar.filter(q => q !== s);
+  sira.splice(i, 1);
+  if (i < yer) yer--;
+  if (yer >= sira.length) yer = 0;
+  if (buydu) {
+    renk++;
+    bekleyenSure = 0;
+    if (sira.length) sesiKoy(caliyordu);
+    else { yukNo++; ses.pause(); ses.removeAttribute('src'); ses.load(); }
+  }
+  tazele();
+  if (!sira.length) $('#pencere').close();
+  bildir(`“${kisalt(s.ad, 24)}” silindi.`, async () => {
+    try { await yaz(s, veri); } catch { bildir('Şarkı geri alınamadı.'); return; }
+    sarkilar.push(s);
+    sarkilar.sort((a, b) => a.no - b.no);
+    const k = Math.min(i, sira.length), bostu = !sira.length;
+    sira.splice(k, 0, id);
+    if (bostu) { yer = 0; sesiKoy(false); } else if (k <= yer) yer++;
+    tazele();
+  });
+}
+function tazele() {
+  gecisiBitir();
+  plaklariBoya();
+  yaziGuncelle();
+  komsulariHazirla();
+  if ($('#pencere').open) listeCiz();
+  durumYaz();
+}
+$('#karistir').onclick = () => {
+  karisik = !karisik;
+  const id = sira[yer], hepsi = sarkilar.map(s => s.id);
+  if (karisik) { sira = [id, ...karistir(hepsi.filter(q => q !== id))]; yer = 0; }
+  else { sira = hepsi; yer = sira.indexOf(id); }
+  $('#karistir').setAttribute('aria-pressed', karisik);
+  tazele();
+  bildir(karisik ? 'Karışık çalma açık.' : 'Şarkılar eklenme sırasıyla çalacak.');
+};
+$('#listeAc').onclick = () => { listeCiz(); $('#pencere').showModal(); $('#liste [aria-current]')?.scrollIntoView({ block: 'center' }); };
+$('#pencere').addEventListener('close', () => {
+  const k = $('#bildirim'), acik = k.matches(':popover-open');
+  document.body.append(k);
+  if (acik) k.showPopover();
+});
+$('#listeKapat').onclick = () => $('#pencere').close();
+$('#pencere').addEventListener('click', e => { if (e.target === e.currentTarget) { const r = e.target.getBoundingClientRect(); if (e.clientY < r.top || e.clientX < r.left || e.clientX > r.right || e.clientY > r.bottom) e.target.close(); } });
+
+/* ---------- Açılış ---------- */
+(async () => {
+  let k = {};
+  try { k = JSON.parse(localStorage.getItem('plak')) || {}; } catch { /* ilk açılış */ }
+  try { sarkilar = (await islem('readonly', a => a.getAll())).sort((a, b) => a.no - b.no); }
+  catch { bildir('Şarkı deposu açılamadı. Özel gezinme kapalıyken yeniden deneyin.'); }
+  const var_ = new Set(sarkilar.map(s => s.id));
+  sira = (k.sira || []).filter(id => var_.has(id));
+  sarkilar.forEach(s => { if (!sira.includes(s.id)) sira.push(s.id); });
+  yer = Math.max(0, sira.indexOf(k.id));
+  renk = k.renk || 0;
+  karisik = !!k.karisik;
+  if (sira.length && sira[yer] === k.id) bekleyenSure = k.sure || 0;
+  $('#karistir').setAttribute('aria-pressed', karisik);
+  parilti.boyutla();
+  plaklariBoya();
+  yerlestir(0, false);
+  yaziGuncelle();
+  if (sira.length) sesiKoy(false);
+})();
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});

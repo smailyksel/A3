@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Plak</title>
+<meta name="description" content="Dosyalar uygulamasındaki müziklerinizi dönen bir plakta çalın. Şarkılar yalnızca bu cihazda tutulur.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0a1230">
+<meta name="color-scheme" content="dark">
+<meta name="format-detection" content="telephone=no, date=no, address=no, email=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Plak">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preload" href="fonts/urbanist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="app.css">
+</head>
+<body data-durum="yukleniyor">
+<svg class="gizli-svg" aria-hidden="true" focusable="false">
+  <symbol id="i-cal" viewBox="0 0 24 24"><path d="M8 4.500l11.500 7.500L8 19.500z"/></symbol>
+  <symbol id="i-dur" viewBox="0 0 24 24"><path d="M7 5h3v14H7zM14 5h3v14h-3z"/></symbol>
+  <symbol id="i-ileri" viewBox="0 0 24 24"><path d="M5 6.500l7 5.500-7 5.500zM13 6.500l7 5.500-7 5.500z"/></symbol>
+  <symbol id="i-geri" viewBox="0 0 24 24"><path d="M19 6.500l-7 5.500 7 5.500zM11 6.500L4 12l7 5.500z"/></symbol>
+  <symbol id="i-liste" viewBox="0 0 24 24"><path class="cizgi" d="M4 7h16M4 12h16M4 17h10"/></symbol>
+  <symbol id="i-arti" viewBox="0 0 24 24"><path class="cizgi" d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-kapat" viewBox="0 0 24 24"><path class="cizgi" d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-karistir" viewBox="0 0 24 24"><path class="cizgi" d="M3 7h3.500c5 0 5.500 10 10.500 10h3M3 17h3.500c1.800 0 3-1.300 4-3M13 10c1-1.700 2.200-3 4-3h3M17.500 4.500L20 7l-2.500 2.500M17.500 14.500L20 17l-2.500 2.500"/></symbol>
+</svg>
+
+<main>
+  <h1 class="gizli">Plak</h1>
+  <div class="isik" aria-hidden="true"></div>
+  <div class="sahne" id="sahne" aria-hidden="true"></div>
+  <div class="kol" aria-hidden="true">
+    <svg viewBox="0 0 127 380"><circle cx="63.5" cy="63.5" r="46" fill="#fff" fill-opacity=".1" stroke="#fff" stroke-opacity=".45"/><circle cx="63.5" cy="63.5" r="31" fill="#0a1230" fill-opacity=".45" stroke="#fff" stroke-opacity=".2"/></svg>
+    <svg class="cubuk-kol" viewBox="0 0 127 380">
+      <defs>
+        <linearGradient id="g-metal"><stop offset="0" stop-color="#7f8aa8"/><stop offset=".35" stop-color="#fff"/><stop offset=".6" stop-color="#cfd6ea"/><stop offset="1" stop-color="#59637f"/></linearGradient>
+        <linearGradient id="g-kara"><stop offset="0" stop-color="#0c1022"/><stop offset=".4" stop-color="#3a4262"/><stop offset="1" stop-color="#0c1022"/></linearGradient>
+      </defs>
+      <rect x="50" y="22" width="27" height="24" rx="5" fill="url(#g-kara)"/>
+      <rect x="43" y="42" width="41" height="42" rx="8" fill="url(#g-kara)" stroke="#fff" stroke-opacity=".16"/>
+      <rect x="59.5" y="82" width="8" height="212" fill="url(#g-metal)"/>
+      <rect x="57" y="82" width="13" height="18" rx="3" fill="url(#g-kara)"/>
+      <rect x="57" y="282" width="13" height="20" rx="3" fill="url(#g-kara)"/>
+      <g transform="rotate(16 63.5 298)"><path d="M52 298h23l3 40q0 6-6 6H55q-6 0-6-6z" fill="url(#g-kara)" stroke="#fff" stroke-opacity=".16"/><path d="M75 322l11 5" stroke="#3a4262" stroke-width="4" stroke-linecap="round"/><path d="M61 344l1.500 7" stroke="#fff" stroke-width="2" stroke-linecap="round"/></g>
+    </svg>
+  </div>
+
+  <section class="cam levha" aria-label="Çalar">
+    <div class="calar">
+      <div class="baslik">
+        <div class="yazi" aria-live="polite"><h2 id="ad"></h2><p id="kim"></p></div>
+        <button class="cam dugme" id="listeAc" type="button" aria-label="Plaklarım"><svg><use href="#i-liste"/></svg></button>
+      </div>
+      <div class="sure">
+        <span id="gecen">0:00</span>
+        <input type="range" id="cubuk" min="0" max="1000" value="0" step="1" aria-label="Şarkıda ilerle">
+        <span id="toplam">0:00</span>
+      </div>
+      <div class="tuslar">
+        <button class="cam dugme" id="geri" type="button" aria-label="Önceki şarkı"><svg><use href="#i-geri"/></svg></button>
+        <button class="cam dugme ana" id="cal" type="button" aria-label="Çal"><svg><use id="calSimge" href="#i-cal"/></svg></button>
+        <button class="cam dugme" id="ileri" type="button" aria-label="Sonraki şarkı"><svg><use href="#i-ileri"/></svg></button>
+      </div>
+    </div>
+    <div class="bos">
+      <div><h2>Plağa müzik koy</h2><p>Dosyalar uygulamasından bir ya da birden çok şarkı seç. Şarkılar yalnızca bu cihazda saklanır.</p></div>
+      <button class="cam dugme genis" type="button" data-ekle><svg><use href="#i-arti"/></svg>Dosyalardan müzik seç</button>
+    </div>
+  </section>
+  <noscript><p>Bu uygulamanın çalışması için tarayıcıda JavaScript açık olmalıdır.</p></noscript>
+</main>
+
+<dialog class="pencere" id="pencere" aria-labelledby="listeBaslik">
+  <div class="pencere-ust">
+    <h2 id="listeBaslik">Plaklarım</h2>
+    <button class="cam dugme" id="karistir" type="button" aria-label="Karışık çal" aria-pressed="false"><svg><use href="#i-karistir"/></svg></button>
+    <button class="cam dugme" id="listeKapat" type="button" aria-label="Kapat"><svg><use href="#i-kapat"/></svg></button>
+  </div>
+  <ul id="liste"></ul>
+  <button class="cam dugme genis" type="button" data-ekle><svg><use href="#i-arti"/></svg>Dosyalardan müzik ekle</button>
+</dialog>
+
+<input type="file" id="sec" multiple hidden accept="audio/*,.mp3,.m4a,.aac,.wav,.flac,.aif,.aiff,.caf,.ogg,.opus">
+<div class="bildirim cam" id="bildirim" role="status" aria-live="polite" popover="manual"><span></span><button type="button" hidden>Geri al</button></div>
+<script src="etiket.js"></script>
+<script src="parilti.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

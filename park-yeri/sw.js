@@ -4,7 +4,7 @@
    değil, uygulamanın kendi deposunda durur.
    Dosyalarda değişiklik yapıldığında SURUM artırılmalıdır. */
 
-const SURUM = 'park-yeri-v2';
+const SURUM = 'park-yeri-v3';
 
 const DOSYALAR = [
   './',

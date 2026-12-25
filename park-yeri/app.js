@@ -1,21 +1,14 @@
 /* Park Yeri: aracın bırakıldığı yeri saklar; dönüşte uzaklığı, yönü ve haritayı gösterir.
    Kayıtlar yalnızca bu cihazda, tarayıcının deposunda durur. Konum cihazdan
    yalnızca yol tarifi alındığında, paylaşıldığında ya da harita açıldığında
-   (harita karoları OpenStreetMap'ten istenirken) çıkar.
-
-   Otomatik kayıt: web uygulaması kapalıyken konum alamaz. Bu yüzden konumu
-   araçtan inildiğinde iPhone'un Kestirmeler uygulaması bir dosyaya yazar;
-   buradan "Park Getir" kestirmesi çalıştırılır ve sonuç panodan okunur. */
+   (harita karoları OpenStreetMap'ten istenirken) çıkar. */
 
 (() => {
   'use strict';
 
-  const SURUM = '2.0';
   const YETERLI_HASSASIYET = 10;   // metre; bu kadar net konum gelince beklemeden kaydedilir
   const EN_UZUN_BEKLEME = 8000;    // ms; konum geldiyse en çok bu kadar netleşmesi beklenir
   const VAZGECME_SURESI = 20000;   // ms; hiç konum gelmezse
-  const GECMIS_SINIRI = 20;
-  const GETIR = 'shortcuts://run-shortcut?name=' + encodeURIComponent('Park Getir');
 
   const $ = (s, k) => (k || document).querySelector(s);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -48,14 +41,12 @@
   const oku = ad => islem('readonly', d => d.get(ad));
   const yaz = (ad, deger) => islem('readwrite', d => { d.put(deger, ad); });
   const kayitYaz = () => yaz('simdi', kayit);
-  // Etkin kayıt ile geçmiş tek işlemde yazılır; biri yazılıp öteki yarıda kalmaz.
-  const hepsiniYaz = (k, g) => islem('readwrite', d => { if (k) d.put(k, 'simdi'); else d.delete('simdi'); d.put(g, 'gecmis'); });
+  const kayitSil = () => islem('readwrite', d => { d.delete('simdi'); });
 
   /* ---------- Durum ---------- */
 
-  let kayit = null;        // { lat, lon, dogruluk, zaman, zamanBelirsiz, oto, not, foto, fotoTur }; konum yoksa lat ve lon null
-  let gecmis = [];         // eski kayıtlar, en yenisi başta
-  let ayar = { harita: false, oto: false };
+  let kayit = null;        // { lat, lon, dogruluk, zaman, not, foto, fotoTur }; konum yoksa lat ve lon null
+  let ayar = { harita: false };
   let durum = 'bos';       // 'bos' | 'araniyor' | 'bulunamadi' | 'kayitli'
   let arama = null;        // { izle, sayac, basla, enIyi, ekle }
   let aramaHata = '';      // 'izin' | 'bulunamadi' | 'desteksiz'
@@ -213,8 +204,6 @@
     </svg>`;
   }
 
-  const otoGetirDugme = sinif => `<a class="dugme ${sinif}" href="${GETIR}" data-act="oto-getir">${ikon('simsek')}Otomatik kaydı getir</a>`;
-
   function bosCiz() {
     if (durum === 'araniyor') {
       const h = arama && arama.enIyi ? `Konum netleşiyor: yaklaşık ±${Math.round(arama.enIyi.dogruluk)} m` : 'Konum alınıyor';
@@ -242,13 +231,9 @@
       return;
     }
     govde.innerHTML = `<div class="karsila"><div class="karsila-alt cam">
-      <h2>Aracınız nerede?</h2>
-      ${ayar.oto
-        ? `<p>Araçtan indiğinizde kaydedilen yeri getirin ya da bulunduğunuz yeri şimdi kaydedin.</p>${otoGetirDugme('dugme-ana')}
-           <button type="button" class="dugme cam" data-act="kaydet">${ikon('igne')}Şimdi kaydet</button>`
-        : `<p>Park ettiğinizde kaydedin; dönüşte uygulama sizi aracınıza götürsün.</p>
-           <button type="button" class="dugme dugme-ana" data-act="kaydet">${ikon('igne')}Park yerini kaydet</button>
-           <button type="button" class="dugme cam" data-act="oto">${ikon('simsek')}Otomatik kaydı kur</button>`}
+      <h2>ARACIM</h2>
+      <p>Park ettiğinizde kaydedin; dönüşte uygulama sizi aracınıza götürsün.</p>
+      <button type="button" class="dugme dugme-ana" data-act="kaydet">${ikon('igne')}Park yerini kaydet</button>
       </div></div>`;
   }
 
@@ -266,15 +251,15 @@
 
     govde.innerHTML = `<div class="park">
       ${yonBolumu}
-      ${ayar.oto ? `<a class="hap cam" href="${GETIR}" data-act="oto-getir">${ikon('simsek')}Daha yeni otomatik kaydı getir</a>` : ''}
       <dl class="bilgi kart cam">
-        <div><dt>${esc(kayit.zamanBelirsiz ? 'Park saati' : z.gun)}</dt><dd>${kayit.zamanBelirsiz ? '—' : esc(z.saat)}</dd></div>
-        <div><dt>Geçen süre</dt><dd id="gecen">${kayit.zamanBelirsiz ? '—' : esc(gecenYaz(Date.now() - kayit.zaman))}</dd></div>
+        <div><dt>${esc(z.gun)}</dt><dd>${esc(z.saat)}</dd></div>
+        <div><dt>Geçen süre</dt><dd id="gecen">${esc(gecenYaz(Date.now() - kayit.zaman))}</dd></div>
         <div><dt>Hassasiyet</dt><dd>${konumVar() && kayit.dogruluk ? '±' + Math.max(1, Math.round(kayit.dogruluk)) + ' m' : '—'}</dd></div>
       </dl>
       ${konumVar() ? (ayar.harita
         ? `<section class="harita-kart kart cam"><div class="harita" id="harita"></div>
-            <button type="button" class="harita-ort" data-act="harita-buyut" aria-label="Haritayı büyüt"><span class="hap">${ikon('buyut')}Büyüt</span></button></section>`
+            <button type="button" class="harita-ort" data-act="harita-buyut" aria-label="Haritayı büyüt"><span class="hap">${ikon('buyut')}Büyüt</span></button></section>
+          <button type="button" class="metin-dugme harita-gizle" data-act="harita-gizle">Haritayı gizle</button>`
         : `<button type="button" class="satir kart cam" data-act="harita-ac">${ikon('harita')}<span><b>Haritayı göster</b><small>Görüntüler OpenStreetMap'ten indirilir; bakılan bölge bu hizmete iletilir.</small></span></button>`) : ''}
       <section id="foto"></section>
       <label class="alan kart cam">${ikon('not')}<span class="gizli">Not</span>
@@ -512,19 +497,17 @@
     await kaydet(yeniKayit(k), 'Park yeri kaydedildi.');
   }
 
-  // Yeni kayıt açar; varsa eskisi geçmişe geçer.
   async function kaydet(yeni, mesaj) {
     clearTimeout(notSayac);
-    const g = (kayit ? [kayit] : []).concat(gecmis).slice(0, GECMIS_SINIRI);
     try {
-      await hepsiniYaz(yeni, g);
+      await yaz('simdi', yeni);
     } catch (e) {
       bildir('Kayıt saklanamadı.');
       durum = kayit ? 'kayitli' : 'bos'; ciz();
       return;
     }
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
-    kayit = yeni; gecmis = g; durum = 'kayitli';
+    kayit = yeni; durum = 'kayitli';
     ciz();
     window.scrollTo(0, 0);
     izlemeDurdur(); izlemeBaslat();
@@ -535,131 +518,14 @@
     if (!kayit) return;
     clearTimeout(notSayac);
     aramaTemizle();
-    const g = [kayit].concat(gecmis).slice(0, GECMIS_SINIRI);
-    try { await hepsiniYaz(null, g); } catch (e) { bildir('Kayıt kapatılamadı.'); return; }
+    const eski = kayit;
+    try { await kayitSil(); } catch (e) { bildir('Kayıt silinemedi.'); return; }
     izlemeDurdur();
-    gecmis = g; kayit = null; durum = 'bos';
+    kayit = null; durum = 'bos';
     ciz();
     window.scrollTo(0, 0);
-    bildir('Kayıt geçmişe alındı.', 'Geri al', () => geriYukle(0));
-  }
-
-  /* ---------- Geçmiş ---------- */
-
-  async function geriYukle(i) {
-    const k = gecmis[i];
-    if (!k) return;
-    aramaTemizle();
-    const g = (kayit ? [kayit] : []).concat(gecmis.filter(x => x !== k));
-    try { await hepsiniYaz(k, g); } catch (e) { bildir('Kayıt açılamadı.'); return; }
-    gecmis = g; kayit = k; durum = 'kayitli';
-    pencereKapat(); ciz(); window.scrollTo(0, 0);
-    izlemeDurdur(); izlemeBaslat();
-  }
-  function gecmisAc() {
-    pencereAc(`<div class="pano">${pencereBas('Geçmiş')}
-      ${gecmis.length ? `<ul class="liste">${gecmis.map((k, i) => {
-        const z = saatYaz(k.zaman);
-        const alt = [k.not, k.lat === null ? 'Konumsuz' : '', k.oto ? 'Otomatik kayıt' : '', k.foto ? 'Fotoğraflı' : ''].filter(Boolean).join(' · ');
-        return `<li><button type="button" class="satir" data-act="geri-yukle" data-i="${i}">${ikon('igne')}<span><b>${k.zamanBelirsiz ? 'Saati bilinmiyor' : esc(z.gun + ' ' + z.saat)}</b><small>${esc(alt || 'Göstermek için dokunun')}</small></span></button>
-          <button type="button" class="yuv" data-act="gecmis-sil" data-i="${i}" aria-label="Bu kaydı sil">${ikon('cop')}</button></li>`;
-      }).join('')}</ul>` : '<p>Aldığınız araçların park yerleri burada durur. En son 20 kayıt saklanır.</p>'}</div>`);
-  }
-  async function gecmisSil(i) {
-    const k = gecmis[i];
-    const c = await sor({ baslik: 'Kayıt silinsin mi?', metin: 'Bu park yeri geçmişten kalıcı olarak silinir.', dugme: 'Sil', tehlike: true });
-    if (c !== 'tamam') return;
-    const g = gecmis.filter(x => x !== k);
-    try { await yaz('gecmis', g); } catch (e) { bildir('Kayıt silinemedi.'); return; }
-    gecmis = g;
-    gecmisAc();
-  }
-
-  /* ---------- Otomatik kayıt (Kestirmeler) ---------- */
-
-  const AY3 = ['oca', 'şub', 'mar', 'nis', 'may', 'haz', 'tem', 'ağu', 'eyl', 'eki', 'kas', 'ara'];
-  const AY3EN = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
-
-  // Kestirme tarihi telefonun biçimiyle yazar: "25 Ara 2026 14:30", "25.12.2026 14:30", "Dec 25, 2026 at 2:30 PM".
-  function tarihCoz(s) {
-    const ay = ad => { const k = ad.toLocaleLowerCase('tr').slice(0, 3); const i = AY3.indexOf(k); return i >= 0 ? i : AY3EN.indexOf(ad.toLowerCase().slice(0, 3)); };
-    let e, y, a, g;
-    if ((e = /(\d{4})-(\d{2})-(\d{2})/.exec(s))) { y = +e[1]; a = e[2] - 1; g = +e[3]; }
-    else if ((e = /(\d{1,2})[./](\d{1,2})[./](\d{4})/.exec(s))) { g = +e[1]; a = e[2] - 1; y = +e[3]; }
-    else if ((e = /(\d{1,2})\s+(\p{L}{3,})\.?\s+(\d{4})/u.exec(s))) { g = +e[1]; a = ay(e[2]); y = +e[3]; }
-    else if ((e = /(\p{L}{3,})\.?\s+(\d{1,2}),?\s+(\d{4})/u.exec(s))) { a = ay(e[1]); g = +e[2]; y = +e[3]; }
-    else return null;
-    const t = /(ÖÖ|ÖS)?\s*(\d{1,2}):(\d{2})(?::\d{2})?\s*(AM|PM|ÖÖ|ÖS)?/i.exec(s.slice(e.index + e[0].length));
-    if (!t || a < 0 || a > 11) return null;
-    let sa = +t[2];
-    const dilim = t[1] || t[4];
-    if (dilim) sa = sa % 12 + (/PM|ÖS/i.test(dilim) ? 12 : 0);
-    const d = new Date(y, a, g, sa, +t[3]).getTime();
-    return isNaN(d) || d > Date.now() + 5 * 60000 ? null : d;
-  }
-  // "enlem;boylam;tarih"; Türkçe biçimde ondalık ayracı virgüldür.
-  function otoCoz(metin) {
-    const e = /(-?\d{1,2}[.,]\d+)\s*[;,\s]\s*(-?\d{1,3}[.,]\d+)([\s\S]*)/.exec(String(metin || ''));
-    if (!e) return null;
-    const lat = parseFloat(e[1].replace(',', '.')), lon = parseFloat(e[2].replace(',', '.'));
-    if (Math.abs(lat) > 90 || Math.abs(lon) > 180 || (!lat && !lon)) return null;
-    return { lat, lon, zaman: tarihCoz(e[3]) };
-  }
-
-  function yapistirAc() {
-    pencereAc(`<div class="pano">${pencereBas('Otomatik kaydı getir')}
-      <ol class="adim"><li>Kestirmeler açılıp kaydı kopyalar.</li><li>Sol üstteki geri bağlantısıyla ya da ekranın altını kaydırarak buraya dönün.</li><li>Aşağıdaki düğmeye, ardından çıkan <b>Yapıştır</b> yazısına dokunun.</li></ol>
-      <button type="button" class="dugme dugme-ana" data-act="yapistir">${ikon('yapistir')}Kaydı yapıştır</button>
-      <label class="alan elle"><span class="gizli">Kaydı elle yapıştırın</span><input type="text" id="elle" autocomplete="off" placeholder="ya da buraya basılı tutup yapıştırın"></label>
-      <button type="button" class="metin-dugme" data-act="oto-kur">Kestirme bulunamadıysa kurulum adımları</button></div>`);
-    $('#elle').addEventListener('input', e => { if (otoCoz(e.target.value)) otoAl(e.target.value); });
-  }
-  async function yapistir() {
-    let metin = '';
-    try { metin = await navigator.clipboard.readText(); }
-    catch (e) { bildir('Pano okunamadı. Kaydı alttaki kutuya yapıştırın.'); return; }
-    otoAl(metin);
-  }
-  async function otoAl(metin) {
-    const o = otoCoz(metin);
-    if (!o) { bildir('Panoda park kaydı yok. "Park Getir" kestirmesini yeniden çalıştırın.'); return; }
-    const ayni = k => k.oto && k.lat === o.lat && k.lon === o.lon && (o.zaman === null || k.zaman === o.zaman);
-    if (kayit && ayni(kayit)) { pencereKapat(); bildir('En son otomatik kayıt zaten ekranda.'); return; }
-    let uyari = '';
-    if (gecmis.some(ayni)) uyari = 'Bu otomatik kayıt daha önce getirilmiş ve kapatılmış. Araçtan son inişinizde yeni kayıt yapılmamış olabilir.';
-    else if (kayit && o.zaman !== null && o.zaman < kayit.zaman) uyari = 'Otomatik kayıt, ekrandaki park yerinden daha eski.';
-    if (uyari && await sor({ baslik: 'Yine de açılsın mı?', metin: uyari, dugme: 'Aç' }) !== 'tamam') return;
-    pencereKapat();
-    if (!ayar.oto) { ayar.oto = true; yaz('ayar', ayar).catch(() => {}); }
-    await kaydet(yeniKayit({ lat: o.lat, lon: o.lon, zaman: o.zaman === null ? Date.now() : o.zaman, zamanBelirsiz: o.zaman === null, oto: true }),
-      o.zaman === null ? 'Kayıt alındı, saati okunamadı.' : 'Otomatik kayıt alındı.');
-  }
-
-  function otoAc() {
-    pencereAc(`<div class="pano">${pencereBas('Otomatik kayıt')}
-      <p>iPhone, web uygulamalarının arka planda konum almasına izin vermez. Bu işi telefondaki <b>Kestirmeler</b> uygulaması yapar: araç bağlantısı kesildiği anda konumu kaydeder, siz de buradan getirirsiniz. Bir kez kurulur.</p>
-      <h3>1. Otomasyon</h3>
-      <ol class="adim">
-        <li>Kestirmeler'de <b>Otomasyon</b> sekmesini açın, <b>+</b> simgesine dokunun.</li>
-        <li><b>CarPlay</b> seçin, yalnız <b>Bağlantı Kesildiğinde</b> işaretli olsun. CarPlay yoksa <b>Bluetooth</b> ile aracınızı seçin.</li>
-        <li><b>Hemen Çalıştır</b> seçin. iOS 27'de çalıştırmadan önce onay istemeyi kapatın, kilitliyken çalışmaya izin verin.</li>
-        <li>Yeni boş otomasyona sırayla üç eylem ekleyin:
-          <ul><li><b>Geçerli Konumu Al</b></li>
-          <li><b>Metin</b>: içine <code>Enlem;Boylam;Tarih</code> düzeninde üç değişken koyun. İlk ikisi için <b>Geçerli Konum</b> değişkenini ekleyip üstüne dokunun, birinde <b>Enlem</b>, ötekinde <b>Boylam</b> seçin. Üçüncüsü <b>Geçerli Tarih</b>. Aralarına noktalı virgül yazın.</li>
-          <li><b>Dosyayı Kaydet</b>: nereye kaydedileceğini sormayı kapatın, dosya yoluna <code>park-yeri.txt</code> yazın, varsa <b>üzerine yaz</b> seçeneğini açın.</li></ul></li>
-      </ol>
-      <h3>2. Getirme kestirmesi</h3>
-      <ol class="adim">
-        <li><b>Kestirmeler</b> sekmesinde <b>+</b> ile yeni kestirme açın, adını tam olarak <code>Park Getir</code> yazın. <button type="button" class="metin-dugme" data-act="ad-kopyala">Adı kopyala</button></li>
-        <li>Sırayla ekleyin: <b>klasörden dosya alma</b> eylemi (Shortcuts klasörü, yol <code>park-yeri.txt</code>), içine o dosyayı koyduğunuz <b>Metin</b>, sonra <b>Panoya Kopyala</b>.</li>
-      </ol>
-      <h3>3. Deneme</h3>
-      <p>Otomasyonu bir kez elle çalıştırıp konum ve dosya izinlerine <b>Her Zaman İzin Ver</b> deyin. Sonra aşağıdaki düğmeyle kaydı getirin.</p>
-      <p class="kucuk">Eylem adları iOS sürümüne göre biraz değişebilir.</p>
-      ${otoGetirDugme('dugme-ana')}
-      ${ayar.oto ? '<button type="button" class="metin-dugme" data-act="oto-kapat">Bu özelliği kullanmıyorum, düğmeleri gizle</button>' : ''}
-      <h3>Yedek olarak: Apple Haritalar</h3>
-      <p>Haritalar da araç bağlantısı kesilince park yerini kendiliğinden işaretler. Ayarlar'da Haritalar bölümündeki park edilen konumu gösterme seçeneğini açık tutun.</p></div>`);
+    // Silinen kayıt yalnızca bu bildirim ekrandayken geri alınabilir.
+    bildir('Park yeri silindi.', 'Geri al', () => { aramaTemizle(); if (!kayit) kaydet(eski, 'Park yeri geri alındı.'); });
   }
 
   /* ---------- Dönüşte canlı uzaklık ve yön ---------- */
@@ -781,16 +647,6 @@
     catch (e) { bildir('Bağlantı kopyalanamadı.'); }
   }
 
-  function bilgiAc() {
-    const ayakta = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
-    pencereAc(`<div class="pano">${pencereBas('Park Yeri')}
-      <p>Dönerken uygulamayı açın: büyük ok aracın yönünü, ortadaki sayı uzaklığı gösterir. <b>Yol tarifi</b> Haritalar'da yürüme tarifini açar.</p>
-      <p>Kapalı otoparkta konum birkaç on metre kayabilir. Kat ve sıra bilgisini nota yazın ya da fotoğraf ekleyin. Kayan konumu büyük haritadaki <b>Yeri düzelt</b> ile düzeltebilirsiniz.</p>
-      <p>Kayıtlar yalnızca bu cihazda durur. Konum yol tarifi aldığınızda ya da paylaştığınızda cihazdan çıkar. Harita açıksa bakılan bölge OpenStreetMap'e iletilir. Uygulama ana ekrandan kaldırılırsa kayıtlar silinir.</p>
-      ${ayakta ? '' : '<p>Ana ekrana eklemek için Safari\'de Paylaş düğmesine, ardından "Ana Ekrana Ekle" seçeneğine dokunun.</p>'}
-      ${ayar.harita ? '<button type="button" class="dugme cam" data-act="harita-gizle">Haritayı kapat</button>' : ''}
-      <p class="kucuk">Sürüm ${SURUM}</p></div>`);
-  }
   async function ayarYaz(ek) {
     Object.assign(ayar, ek);
     ciz();
@@ -808,18 +664,8 @@
     'pusula': pusulaAc,
     'paylas': paylas,
     'aldim': aldim,
-    'bilgi': bilgiAc,
-    'gecmis': gecmisAc,
-    'geri-yukle': b => geriYukle(+b.dataset.i),
-    'gecmis-sil': b => gecmisSil(+b.dataset.i),
-    'oto': otoAc,
-    'oto-kur': otoAc,
-    'oto-getir': yapistirAc, // bağlantı aynı dokunuşta Kestirmeler'i de açar
-    'oto-kapat': () => { pencereKapat(); return ayarYaz({ oto: false }); },
-    'ad-kopyala': () => navigator.clipboard.writeText('Park Getir').then(() => bildir('Ad kopyalandı.')).catch(() => bildir('Kopyalanamadı.')),
-    'yapistir': yapistir,
     'harita-ac': () => ayarYaz({ harita: true }),
-    'harita-gizle': () => { pencereKapat(); return ayarYaz({ harita: false }); },
+    'harita-gizle': () => ayarYaz({ harita: false }),
     'harita-buyut': haritaBuyut,
     'harita-kapat': haritaKapat,
     'harita-sigdir': () => sigdir(buyukHarita),
@@ -846,7 +692,7 @@
 
   function gecenGuncelle() {
     const g = $('#gecen');
-    if (g && kayit && !kayit.zamanBelirsiz && !document.hidden) g.textContent = gecenYaz(Date.now() - kayit.zaman);
+    if (g && kayit && !document.hidden) g.textContent = gecenYaz(Date.now() - kayit.zaman);
   }
   // Ekran kapalıyken konum izlenmez; pil harcanmasın.
   document.addEventListener('visibilitychange', () => {
@@ -866,12 +712,13 @@
     try {
       db = await dbAc();
       kayit = (await oku('simdi')) || null;
-      gecmis = (await oku('gecmis')) || [];
-      ayar = Object.assign(ayar, await oku('ayar'));
+      ayar.harita = !!((await oku('ayar')) || {}).harita;
     } catch (e) {
       hataCiz('Kayıt açılamadı', 'Tarayıcının deposuna ulaşılamadı. Uygulamayı kapatıp yeniden açın.');
       return;
     }
+    // Önceki sürümün geçmiş listesi artık gösterilmiyor; konumlar cihazda kalmasın.
+    islem('readwrite', d => { d.delete('gecmis'); }).catch(() => {});
     durum = kayit ? 'kayitli' : 'bos';
     ciz();
     if (kayit) izlemeBaslat();

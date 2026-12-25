@@ -11,7 +11,6 @@ const DOSYALAR = [
   'index.html',
   'app.css',
   'etiket.js',
-  'parilti.js',
   'app.js',
   'manifest.webmanifest',
   'icons/icon-192.png',

@@ -26,6 +26,7 @@
   <symbol id="i-ileri" viewBox="0 0 24 24"><path d="M5 6.500l7 5.500-7 5.500zM13 6.500l7 5.500-7 5.500z"/></symbol>
   <symbol id="i-geri" viewBox="0 0 24 24"><path d="M19 6.500l-7 5.500 7 5.500zM11 6.500L4 12l7 5.500z"/></symbol>
   <symbol id="i-liste" viewBox="0 0 24 24"><path class="cizgi" d="M4 7h16M4 12h16M4 17h10"/></symbol>
+  <symbol id="i-kalp" viewBox="0 0 24 24"><path class="ici" d="M12 20S4 15 4 9.2A4.2 4.2 0 0 1 12 7a4.2 4.2 0 0 1 8 2.2C20 15 12 20 12 20z"/></symbol>
   <symbol id="i-arti" viewBox="0 0 24 24"><path class="cizgi" d="M12 5v14M5 12h14"/></symbol>
   <symbol id="i-kapat" viewBox="0 0 24 24"><path class="cizgi" d="M6 6l12 12M18 6L6 18"/></symbol>
   <symbol id="i-karistir" viewBox="0 0 24 24"><path class="cizgi" d="M3 7h3.500c5 0 5.500 10 10.500 10h3M3 17h3.500c1.800 0 3-1.300 4-3M13 10c1-1.700 2.200-3 4-3h3M17.500 4.500L20 7l-2.500 2.500M17.500 14.500L20 17l-2.500 2.500"/></symbol>
@@ -34,39 +35,22 @@
 <main>
   <h1 class="gizli">Plak</h1>
   <div class="isik" aria-hidden="true"></div>
+  <div class="cam halka" aria-hidden="true"></div>
   <div class="sahne" id="sahne" aria-hidden="true"></div>
-  <div class="kol" aria-hidden="true">
-    <svg viewBox="0 0 127 380"><circle cx="63.5" cy="63.5" r="46" fill="#fff" fill-opacity=".1" stroke="#fff" stroke-opacity=".45"/><circle cx="63.5" cy="63.5" r="31" fill="#0a1230" fill-opacity=".45" stroke="#fff" stroke-opacity=".2"/></svg>
-    <svg class="cubuk-kol" viewBox="0 0 127 380">
-      <defs>
-        <linearGradient id="g-metal"><stop offset="0" stop-color="#7f8aa8"/><stop offset=".35" stop-color="#fff"/><stop offset=".6" stop-color="#cfd6ea"/><stop offset="1" stop-color="#59637f"/></linearGradient>
-        <linearGradient id="g-kara"><stop offset="0" stop-color="#0c1022"/><stop offset=".4" stop-color="#3a4262"/><stop offset="1" stop-color="#0c1022"/></linearGradient>
-      </defs>
-      <rect x="50" y="22" width="27" height="24" rx="5" fill="url(#g-kara)"/>
-      <rect x="43" y="42" width="41" height="42" rx="8" fill="url(#g-kara)" stroke="#fff" stroke-opacity=".16"/>
-      <rect x="59.5" y="82" width="8" height="212" fill="url(#g-metal)"/>
-      <rect x="57" y="82" width="13" height="18" rx="3" fill="url(#g-kara)"/>
-      <rect x="57" y="282" width="13" height="20" rx="3" fill="url(#g-kara)"/>
-      <g transform="rotate(16 63.5 298)"><path d="M52 298h23l3 40q0 6-6 6H55q-6 0-6-6z" fill="url(#g-kara)" stroke="#fff" stroke-opacity=".16"/><path d="M75 322l11 5" stroke="#3a4262" stroke-width="4" stroke-linecap="round"/><path d="M61 344l1.500 7" stroke="#fff" stroke-width="2" stroke-linecap="round"/></g>
-    </svg>
-  </div>
+  <input class="gizli" type="range" id="cubuk" min="0" max="1000" value="0" step="1" aria-label="Şarkıda ilerle">
+  <svg class="yay" viewBox="0 0 360 360" aria-hidden="true"><circle id="yay" cx="180" cy="180" r="168" pathLength="100"/></svg>
 
   <button class="cam dugme" id="listeAc" type="button" aria-label="Plaklarım"><svg><use href="#i-liste"/></svg></button>
 
-  <section class="panel" aria-label="Çalar">
-    <div class="yazi dolu" aria-live="polite"><h2 id="ad"></h2><p id="kim"></p></div>
-    <div class="cam levha dolu">
-      <div class="sure">
-        <span id="gecen">0:00</span>
-        <input type="range" id="cubuk" min="0" max="1000" value="0" step="1" aria-label="Şarkıda ilerle">
-        <span id="toplam">0:00</span>
-      </div>
-      <div class="tuslar">
-        <button class="cam dugme" id="geri" type="button" aria-label="Önceki şarkı"><svg><use href="#i-geri"/></svg></button>
-        <button class="cam dugme ana" id="cal" type="button" aria-label="Çal"><svg><use id="calSimge" href="#i-cal"/></svg></button>
-        <button class="cam dugme" id="ileri" type="button" aria-label="Sonraki şarkı"><svg><use href="#i-ileri"/></svg></button>
-      </div>
-    </div>
+  <div class="tuslar dolu">
+    <button class="cam dugme" id="geri" type="button" aria-label="Önceki şarkı"><svg><use href="#i-geri"/></svg></button>
+    <button class="cam dugme ana" id="cal" type="button" aria-label="Çal"><svg><use id="calSimge" href="#i-cal"/></svg></button>
+    <button class="cam dugme" id="ileri" type="button" aria-label="Sonraki şarkı"><svg><use href="#i-ileri"/></svg></button>
+  </div>
+
+  <section class="panel" aria-label="Çalan şarkı">
+    <div class="yazi dolu"><div aria-live="polite"><h2 id="ad"></h2><p id="kim"></p></div><p class="sure"><span id="gecen">0:00</span> / <span id="toplam">0:00</span></p></div>
+    <button class="cam dugme dolu" id="begen" type="button" aria-label="Beğen" aria-pressed="false"><svg><use href="#i-kalp"/></svg></button>
     <div class="yazi bos"><h2>Plağa müzik koy</h2><p>Dosyalar uygulamasından bir ya da birden çok şarkı seç. Şarkılar yalnızca bu cihazda saklanır.</p></div>
     <button class="cam dugme genis bos" type="button" data-ekle><svg><use href="#i-arti"/></svg>Dosyalardan müzik seç</button>
   </section>
@@ -76,6 +60,7 @@
 <dialog class="pencere" id="pencere" aria-labelledby="listeBaslik">
   <div class="pencere-ust">
     <h2 id="listeBaslik">Plaklarım</h2>
+    <button class="cam dugme" id="begenilenler" type="button" aria-label="Yalnızca beğendiklerimi göster" aria-pressed="false"><svg><use href="#i-kalp"/></svg></button>
     <button class="cam dugme" id="karistir" type="button" aria-label="Karışık çal" aria-pressed="false"><svg><use href="#i-karistir"/></svg></button>
     <button class="cam dugme" id="listeKapat" type="button" aria-label="Kapat"><svg><use href="#i-kapat"/></svg></button>
   </div>
@@ -86,7 +71,6 @@
 <input type="file" id="sec" multiple hidden accept="audio/*,.mp3,.m4a,.aac,.wav,.flac,.aif,.aiff,.caf,.ogg,.opus">
 <div class="bildirim cam" id="bildirim" role="status" aria-live="polite" popover="manual"><span></span><button type="button" hidden>Geri al</button></div>
 <script src="etiket.js"></script>
-<script src="parilti.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

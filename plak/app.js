@@ -2,13 +2,13 @@
 const $ = s => document.querySelector(s);
 const mod = (a, n) => ((a % n) + n) % n;
 
-/* Plak renkleri: gövde, kenar, etiket, ışık alan yer. Her geçişte bir sonrakine
-   ilerlenir; yan yana gelenler birbirinden belirgin biçimde farklıdır. */
+/* Plak renkleri: gövde, kenar, etiket. Her geçişte bir sonrakine ilerlenir;
+   yan yana gelenler birbirinden belirgin biçimde farklıdır. */
 const RENKLER = [
-  ['#4a2390', '#221043', '#a987ec', '#6b35bd'], ['#0f6170', '#062a33', '#5cc3cd', '#1b8c9c'], ['#7a1940', '#350819', '#ec7f9f', '#b02a5c'],
-  ['#1a5f43', '#08291c', '#69c79c', '#2a8d64'], ['#7d411a', '#361a07', '#eba566', '#b36228'], ['#224da6', '#0f2350', '#85acf5', '#3a6fd6'],
-  ['#7a1f79', '#350b36', '#e283dc', '#a935a6'], ['#6a6017', '#2c2707', '#d9cb63', '#978a28'], ['#8b2b26', '#3b0f0d', '#f28d82', '#c04740'],
-  ['#3d5d6e', '#17262f', '#a5c3d3', '#5f889c'],
+  ['#43207c', '#221043', '#a987ec'], ['#0f5563', '#062a33', '#5cc3cd'], ['#6b1637', '#350819', '#ec7f9f'],
+  ['#17523a', '#08291c', '#69c79c'], ['#6d3814', '#361a07', '#eba566'], ['#1f4596', '#0f2350', '#85acf5'],
+  ['#6b1a6a', '#350b36', '#e283dc'], ['#5c5313', '#2c2707', '#d9cb63'], ['#7a2420', '#3b0f0d', '#f28d82'],
+  ['#35505f', '#17262f', '#a5c3d3'],
 ];
 const TURLER = { mp3: 'audio/mpeg', m4a: 'audio/mp4', aac: 'audio/aac', wav: 'audio/wav', flac: 'audio/flac', aif: 'audio/aiff', aiff: 'audio/aiff', caf: 'audio/x-caf', ogg: 'audio/ogg', opus: 'audio/ogg' };
 
@@ -48,9 +48,8 @@ function durumYaz() {
 
 /* ---------- Sahne: üç plak (önceki, çalan, sonraki) ---------- */
 const sahne = $('#sahne');
-sahne.innerHTML = [-1, 0, 1].map(() => '<div class="plak"><div class="govde"></div><canvas></canvas><div class="parlak"></div><div class="gobek"><svg viewBox="0 0 74 74"><circle cx="37" cy="37" r="33.5" fill="none" stroke="#0a1230" stroke-opacity=".45" stroke-width=".7"/><text x="37" y="23.5" font-size="6.5" font-weight="800"></text><text x="37" y="57" font-size="4.8" font-weight="700"></text></svg><img alt="" hidden></div></div>').join('');
+sahne.innerHTML = [-1, 0, 1].map(() => '<div class="plak"><div class="gobek"><svg viewBox="0 0 74 74"><circle cx="37" cy="37" r="33.5" fill="none" stroke="#0a1230" stroke-opacity=".45" stroke-width=".7"/><text x="37" y="23.5" font-size="6.5" font-weight="800"></text><text x="37" y="57" font-size="4.8" font-weight="700"></text></svg><img alt="" hidden></div></div>').join('');
 let plaklar = [...sahne.children];
-const parilti = new Parilti(plaklar.map(p => p.querySelector('canvas')));
 const kapaklar = new Map();
 function kapakAl(s) {
   if (!s?.kapak) return '';
@@ -62,7 +61,6 @@ const kisalt = (s, n) => s.length > n ? s.slice(0, n - 1).trimEnd() + '…' : s;
 function aralik() { const c = plaklar[0].offsetWidth, m = plaklar[0].offsetLeft + c / 2; return Math.max(c * 1.04, innerWidth - m + c / 2 + 30); }
 function yerlestir(dx, gecis) {
   const ara = aralik();
-  parilti.it(dx);
   plaklar.forEach((p, k) => {
     const x = (k - 1) * ara + dx;
     p.style.transition = gecis ? 'transform .43s cubic-bezier(.3,.7,.3,1)' : 'none';
@@ -79,21 +77,16 @@ function etiketYaz(p, s) {
 function plaklariBoya() {
   plaklar.forEach((p, k) => {
     const no = mod(renk + k - 1, RENKLER.length);
-    ['--a', '--k', '--b', '--p'].forEach((ad, i) => p.style.setProperty(ad, RENKLER[no][i]));
+    ['--a', '--k', '--b'].forEach((ad, i) => p.style.setProperty(ad, RENKLER[no][i]));
     etiketYaz(p, sira.length ? bul(sira[mod(yer + k - 1, sira.length)]) : null);
-    parilti.renkVer(p.querySelector('canvas'), no, RENKLER[no][2]);
   });
   isikVer();
-  parilti.orta = plaklar[1].querySelector('canvas');
 }
 function isikVer() {
   const r = RENKLER[mod(renk, RENKLER.length)];
-  $('.isik').style.setProperty('--ust', r[0]);
-  $('.isik').style.setProperty('--hale', r[3]);
+  $('.isik').style.setProperty('--hale', r[0]);
+  $('.yay').style.setProperty('--b', r[2]);
 }
-/* İğne yalnızca çalarken ve plak yerindeyken iner. */
-function igne() { document.body.toggleAttribute('data-igne', !ses.paused && !bekleyen && !tutma); }
-
 /* ---------- Ses ---------- */
 const adresler = new Map(); // şarkı kimliği -> blob adresi (yalnızca önceki, çalan, sonraki)
 const yuklenen = new Map();
@@ -148,7 +141,6 @@ function yerineKoy(yon) {
   else plaklar.unshift(plaklar.pop());
   plaklariBoya();
   yerlestir(0, false);
-  igne();
 }
 function git(yon) {
   if (!sira.length) return;
@@ -164,7 +156,6 @@ function git(yon) {
     bekleyen = setTimeout(gecisiBitir, 440);
     isikVer();
     yerlestir(-yon * aralik(), true);
-    igne();
   }
   durumYaz();
 }
@@ -180,29 +171,48 @@ function sec(id) {
 /* Listeden seçimde: sağdaki plak seçilen şarkı olur, ortadaki yerinde kalır. */
 function sagdakiniHazirla() { etiketYaz(plaklar[2], bul(sira[mod(yer + 1, sira.length)])); }
 
+/* Halkanın üstünde başlayıp halka boyunca giden hareket şarkıda ilerletir;
+   öbür bütün yatay hareketler plağı iter. */
+function halkaYeri(e) {
+  const p = $('.halka').getBoundingClientRect(), x = e.clientX - p.left - p.width / 2, y = e.clientY - p.top - p.height / 2;
+  return { x, y, uzak: Math.hypot(x, y) / (p.width / 2), oran: mod(Math.atan2(x, -y) / (2 * Math.PI), 1) };
+}
 sahne.addEventListener('pointerdown', e => {
   if (!sira.length || tutma || !e.isPrimary) return;
   gecisiBitir();
-  tutma = { x: e.clientX, t: e.timeStamp, dx: 0 };
+  const h = halkaYeri(e);
+  tutma = { x: e.clientX, y: e.clientY, t: e.timeStamp, dx: 0, h, belirsiz: h.uzak > .85 && h.uzak < 1.08, sar: false };
   sahne.setPointerCapture(e.pointerId);
-  igne();
 });
 sahne.addEventListener('pointermove', e => {
   if (!tutma || !e.isPrimary) return;
   tutma.dx = e.clientX - tutma.x;
-  yerlestir(tutma.dx, false);
+  if (tutma.belirsiz) {
+    const dy = e.clientY - tutma.y, yol = Math.hypot(tutma.dx, dy), { x, y } = tutma.h, r = Math.hypot(x, y);
+    if (yol < 8) return;
+    tutma.belirsiz = false;
+    tutma.sar = Number.isFinite(ses.duration) && Math.abs(tutma.dx * -y + dy * x) / r / yol > .75;
+    tutma.oran = tutma.h.oran;
+  }
+  if (tutma.sar) {
+    const o = halkaYeri(e).oran, fark = mod(o - tutma.oran + .5, 1) - .5; // tepe noktasında başa ya da sona sıçramasın
+    tutma.oran = o;
+    tutma.konum = Math.max(0, Math.min(1, (tutma.konum ?? o - fark) + fark));
+    cubuk.value = tutma.konum * 1000;
+    cubuk.dispatchEvent(new Event('input'));
+  } else yerlestir(tutma.dx, false);
 });
 function birak(e) {
   if (!tutma || !e.isPrimary) return;
-  const { dx, t } = tutma, hiz = Math.abs(dx) / Math.max(1, e.timeStamp - t);
+  const { dx, t, sar, belirsiz } = tutma, hiz = Math.abs(dx) / Math.max(1, e.timeStamp - t);
   tutma = null;
-  if (e.type === 'pointerup' && (Math.abs(dx) > 70 || (Math.abs(dx) > 24 && hiz > .4))) git(dx < 0 ? 1 : -1);
+  if (sar) cubuk.dispatchEvent(new Event('change'));
+  else if (!belirsiz && e.type === 'pointerup' && (Math.abs(dx) > 70 || (Math.abs(dx) > 24 && hiz > .4))) git(dx < 0 ? 1 : -1);
   else yerlestir(0, !azHareket.matches);
-  igne();
 }
 sahne.addEventListener('pointerup', birak);
 sahne.addEventListener('pointercancel', birak);
-addEventListener('resize', () => { if (!tutma) { gecisiBitir(); parilti.boyutla(); yerlestir(0, false); } });
+addEventListener('resize', () => { if (!tutma) { gecisiBitir(); yerlestir(0, false); } });
 
 /* ---------- Yazılar ve süre ---------- */
 const saat = t => { t = Math.floor(t || 0); const s = Math.floor(t / 3600), d = Math.floor(t / 60) % 60, sn = String(t % 60).padStart(2, '0'); return s ? `${s}:${String(d).padStart(2, '0')}:${sn}` : `${d}:${sn}`; };
@@ -212,9 +222,10 @@ function sureGuncelle() {
   const top = Number.isFinite(ses.duration) && ses.duration || simdiki()?.sure || 0;
   const t = suruyor ? cubuk.value / 1000 * top : bekleyenSure || ses.currentTime;
   if (!suruyor) cubuk.value = top ? t / top * 1000 : 0;
-  cubuk.style.setProperty('--y', (top ? t / top * 100 : 0) + '%');
+  const y = top ? t / top * 100 : 0;
+  $('#yay').style.setProperty('--y', y);
+  $('#yay').style.opacity = y > .1 ? 1 : 0;
   cubuk.setAttribute('aria-valuetext', `${saat(t)} / ${saat(top)}`);
-  $('.kol').style.setProperty('--aci', 10 + (top ? t / top : 0) * 11 + 'deg');
   $('#gecen').textContent = saat(t);
   $('#toplam').textContent = saat(top);
 }
@@ -225,6 +236,7 @@ function yaziGuncelle() {
   $('#ad').textContent = s.ad;
   $('#ad').classList.toggle('uzun', s.ad.length > 22);
   $('#kim').textContent = s.kim;
+  $('#begen').setAttribute('aria-pressed', !!s.begeni);
   document.title = s.ad;
   if ('mediaSession' in navigator) {
     navigator.mediaSession.metadata = new MediaMetadata({ title: s.ad, artist: s.kim, artwork: [s.kapak ? { src: kapakAl(s), sizes: '512x512', type: 'image/jpeg' } : { src: new URL('icons/icon-512.png', location.href).href, sizes: '512x512', type: 'image/png' }] });
@@ -259,8 +271,6 @@ ses.addEventListener('seeked', konumBildir);
 function calmaDurumu() {
   const c = !ses.paused;
   document.body.toggleAttribute('data-caliyor', c);
-  parilti.donus(c);
-  igne();
   $('#cal').setAttribute('aria-label', c ? 'Duraklat' : 'Çal');
   $('#calSimge').setAttribute('href', c ? '#i-dur' : '#i-cal');
   if ('mediaSession' in navigator) navigator.mediaSession.playbackState = c ? 'playing' : 'paused';
@@ -274,14 +284,18 @@ ses.addEventListener('error', () => {
   ses.pause();
   calmaDurumu();
   document.body.removeAttribute('data-caliyor');
-  document.body.removeAttribute('data-igne');
-  parilti.donus(false);
   const s = simdiki();
   if (s && ses.src) bildir(`“${s.ad}” çalınamadı. Dosya bozuk, korumalı ya da biçimi desteklenmiyor.`);
 });
 
 $('#cal').onclick = calDur;
 $('#ileri').onclick = () => git(1);
+$('#begen').onclick = () => {
+  const s = simdiki();
+  s.begeni = !s.begeni;
+  $('#begen').setAttribute('aria-pressed', s.begeni);
+  yaz(s).catch(() => bildir('Beğeni kaydedilemedi.'));
+};
 $('#geri').onclick = () => git(-1);
 if ('mediaSession' in navigator) {
   const tuslar = { play: oynat, pause: () => ses.pause(), nexttrack: () => git(1), previoustrack: () => git(-1), seekto: a => { ses.currentTime = a.seekTime; } };
@@ -374,13 +388,23 @@ async function ekle(dosyalar) {
 }
 
 /* ---------- Liste ---------- */
+let suz = false;
 function listeCiz() {
   const l = $('#liste'), kay = l.scrollTop;
-  l.replaceChildren(...sira.map((id, i) => {
-    const s = bul(id), li = document.createElement('li');
+  const goster = sira.filter(id => !suz || bul(id).begeni);
+  if (!goster.length) {
+    const li = document.createElement('li');
+    li.className = 'yok';
+    li.textContent = 'Henüz beğendiğin şarkı yok. Çalarken kalbe dokun.';
+    l.replaceChildren(li);
+    return;
+  }
+  l.replaceChildren(...goster.map(id => {
+    const s = bul(id), i = sira.indexOf(id), li = document.createElement('li');
     li.innerHTML = '<button type="button" class="satir"><span></span><span class="alt"></span></button><button type="button" class="sil"><svg viewBox="0 0 24 24"><use href="#i-kapat"/></svg></button>';
     const [b, x] = li.children;
     b.children[0].textContent = s.ad;
+    b.children[0].classList.toggle('ad-sevilen', !!s.begeni);
     b.children[1].textContent = [s.kim, s.sure && saat(s.sure)].filter(Boolean).join(' · ');
     if (i === yer) b.setAttribute('aria-current', 'true');
     b.onclick = () => { $('#pencere').close(); sec(id); };
@@ -439,6 +463,7 @@ $('#karistir').onclick = () => {
   tazele();
   bildir(karisik ? 'Karışık çalma açık.' : 'Şarkılar eklenme sırasıyla çalacak.');
 };
+$('#begenilenler').onclick = () => { suz = !suz; $('#begenilenler').setAttribute('aria-pressed', suz); listeCiz(); };
 $('#listeAc').onclick = () => { listeCiz(); $('#pencere').showModal(); $('#liste [aria-current]')?.scrollIntoView({ block: 'center' }); };
 $('#pencere').addEventListener('close', () => {
   const k = $('#bildirim'), acik = k.matches(':popover-open');
@@ -462,7 +487,6 @@ $('#pencere').addEventListener('click', e => { if (e.target === e.currentTarget)
   karisik = !!k.karisik;
   if (sira.length && sira[yer] === k.id) bekleyenSure = k.sure || 0;
   $('#karistir').setAttribute('aria-pressed', karisik);
-  parilti.boyutla();
   plaklariBoya();
   yerlestir(0, false);
   yaziGuncelle();

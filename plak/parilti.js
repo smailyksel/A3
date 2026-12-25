@@ -28,11 +28,11 @@ class Parilti {
     d.renkNo = no;
     d.w = this.donuyor ? 1.57 : 0;
     // Üç karışım sırayla gelir: yıldız, ince sim, ikisi birden.
-    const tur = no % 3, adet = [120, 260, 180][tur];
+    const tur = no % 3, adet = [70, 150, 100][tur];
     d.p = Array.from({ length: adet }, () => {
       const r = Math.sqrt(.22 + Math.random() * .7), a = Math.random() * 6.283;
       const yildiz = tur === 0 ? Math.random() < .85 : tur === 2 && Math.random() < .4;
-      return { x: Math.cos(a) * r, y: Math.sin(a) * r, vx: 0, vy: 0, r, yildiz, boy: yildiz ? .010 + Math.random() * .013 : .0025 + Math.random() * .0045,
+      return { x: Math.cos(a) * r, y: Math.sin(a) * r, vx: 0, vy: 0, r, yildiz, boy: yildiz ? .014 + Math.random() * .014 : .005 + Math.random() * .006,
         hiz: .82 + Math.random() * .18, agir: .05 + Math.random() * .1, a, da: (Math.random() - .5) * 3, faz: Math.random() * 6.283,
         renk: ['#fff', '#fff', acik, acik, '#ffe3a0'][Math.floor(Math.random() * 5)] };
     });
@@ -76,14 +76,14 @@ class Parilti {
     d.w += ((this.donuyor ? 1.57 : 0) - d.w) * (1 - Math.exp(-dt * (this.donuyor ? 1.6 : .9)));
     const uy = 1 - Math.exp(-dt * 6), don = d.w / 1.57;
     for (const p of d.p) {
-      const r = Math.hypot(p.x, p.y) || .01, cek = (p.r - r) * .9 * don;
+      const r = Math.hypot(p.x, p.y) || .01, cek = (p.r - r) * 1.8 * don;
       const hx = -p.y * d.w * p.hiz + p.x / r * cek + this.itis * p.hiz;
       const hy = p.x * d.w * p.hiz + p.y / r * cek + p.agir * (1.2 - .8 * don);
       p.vx += (hx - p.vx) * uy;
       p.vy += (hy - p.vy) * uy;
       p.x += p.vx * dt;
       p.y += p.vy * dt;
-      const y = Math.hypot(p.x, p.y), ust = .975 - (1 - p.hiz) * .5, alt = .46;
+      const y = Math.hypot(p.x, p.y), ust = .975 - (1 - p.hiz) * .5, alt = .44;
       if (y > ust) { p.x *= ust / y; p.y *= ust / y; }
       else if (y < alt) { p.x *= alt / y; p.y *= alt / y; }
       const oynak = Math.min(1, Math.hypot(p.vx, p.vy) * 3);

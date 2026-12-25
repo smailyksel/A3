@@ -51,12 +51,11 @@
     </svg>
   </div>
 
-  <section class="cam levha" aria-label="Çalar">
-    <div class="calar">
-      <div class="baslik">
-        <div class="yazi" aria-live="polite"><h2 id="ad"></h2><p id="kim"></p></div>
-        <button class="cam dugme" id="listeAc" type="button" aria-label="Plaklarım"><svg><use href="#i-liste"/></svg></button>
-      </div>
+  <button class="cam dugme" id="listeAc" type="button" aria-label="Plaklarım"><svg><use href="#i-liste"/></svg></button>
+
+  <section class="panel" aria-label="Çalar">
+    <div class="yazi dolu" aria-live="polite"><h2 id="ad"></h2><p id="kim"></p></div>
+    <div class="cam levha dolu">
       <div class="sure">
         <span id="gecen">0:00</span>
         <input type="range" id="cubuk" min="0" max="1000" value="0" step="1" aria-label="Şarkıda ilerle">
@@ -68,10 +67,8 @@
         <button class="cam dugme" id="ileri" type="button" aria-label="Sonraki şarkı"><svg><use href="#i-ileri"/></svg></button>
       </div>
     </div>
-    <div class="bos">
-      <div><h2>Plağa müzik koy</h2><p>Dosyalar uygulamasından bir ya da birden çok şarkı seç. Şarkılar yalnızca bu cihazda saklanır.</p></div>
-      <button class="cam dugme genis" type="button" data-ekle><svg><use href="#i-arti"/></svg>Dosyalardan müzik seç</button>
-    </div>
+    <div class="yazi bos"><h2>Plağa müzik koy</h2><p>Dosyalar uygulamasından bir ya da birden çok şarkı seç. Şarkılar yalnızca bu cihazda saklanır.</p></div>
+    <button class="cam dugme genis bos" type="button" data-ekle><svg><use href="#i-arti"/></svg>Dosyalardan müzik seç</button>
   </section>
   <noscript><p>Bu uygulamanın çalışması için tarayıcıda JavaScript açık olmalıdır.</p></noscript>
 </main>

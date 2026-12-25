@@ -88,8 +88,8 @@ function plaklariBoya() {
 }
 function isikVer() {
   const r = RENKLER[mod(renk, RENKLER.length)];
-  $('.isik').style.setProperty('--a', r[0]);
-  $('.isik').style.setProperty('--p', r[3]);
+  $('.isik').style.setProperty('--ust', r[0]);
+  $('.isik').style.setProperty('--hale', r[3]);
 }
 /* İğne yalnızca çalarken ve plak yerindeyken iner. */
 function igne() { document.body.toggleAttribute('data-igne', !ses.paused && !bekleyen && !tutma); }

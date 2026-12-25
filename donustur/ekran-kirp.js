@@ -125,9 +125,9 @@
   function mercek(n) {
     const m = $('kMercek'), y = m.firstElementChild, x = y.getContext('2d'), tv = $('kTuval'), z = 2, o = tv.width / S.W, g = 58 / z * o;
     const mx = (n[0] - S.x) * o, my = (n[1] - S.y) * o;
-    x.fillStyle = '#0b1830'; x.fillRect(0, 0, 240, 240); x.drawImage(tv, mx - g, my - g, 2 * g, 2 * g, 0, 0, 240, 240);
+    x.fillStyle = '#05252f'; x.fillRect(0, 0, 240, 240); x.drawImage(tv, mx - g, my - g, 2 * g, 2 * g, 0, 0, 240, 240);
     const p = ekranda(c().q).map(a => [(a[0] - n[0]) * z * 240 / 116 + 120, (a[1] - n[1]) * z * 240 / 116 + 120]);
-    x.strokeStyle = '#8fd4ff'; x.lineWidth = 4; x.beginPath(); p.forEach((a, i) => (i ? x.lineTo(...a) : x.moveTo(...a))); x.closePath(); x.stroke();
+    x.strokeStyle = '#6fe6e4'; x.lineWidth = 4; x.beginPath(); p.forEach((a, i) => (i ? x.lineTo(...a) : x.moveTo(...a))); x.closePath(); x.stroke();
     x.strokeStyle = '#fff'; x.lineWidth = 3; x.beginPath(); x.moveTo(120, 102); x.lineTo(120, 138); x.moveTo(102, 120); x.lineTo(138, 120); x.stroke();
     const w = alan.clientWidth, ust = n[1] > 150;
     m.style.left = sinirla(n[0] - 58 + (ust ? 0 : n[0] < w / 2 ? 96 : -96), 8, w - 124) + 'px'; m.style.top = (ust ? n[1] - 150 : Math.max(4, n[1] - 30)) + 'px';

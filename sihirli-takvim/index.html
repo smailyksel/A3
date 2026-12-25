@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sihirli Takvim</title>
+<meta name="description" content="Söyleyin, takvime yazsın; günü gelince çalarak hatırlatsın. Kayıtlar yalnızca bu cihazda tutulur.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#030b14">
+<meta name="color-scheme" content="dark">
+<meta name="format-detection" content="telephone=no, date=no, address=no, email=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Sihirli Takvim">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body data-mod="takvim">
+<div class="gok" aria-hidden="true"><i></i><i></i><i></i><b></b></div>
+
+<header class="ust">
+  <div class="ust-sira">
+    <button class="yuvar cam" id="bugunDugme" aria-label="Bugüne git"><small id="bugunAd"></small><span id="bugunSayi"></span></button>
+    <h1 aria-live="polite"><span id="ayAd"></span> <span id="yilAd"></span></h1>
+    <button class="yuvar cam" id="nobetDugme" aria-label="Başucu modu: ekran açık kalır">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.500 14.200A8 8 0 0 1 9.800 4.500a8 8 0 1 0 9.700 9.700z"/></svg>
+    </button>
+  </div>
+  <div class="hafta" aria-hidden="true"><span>P</span><span>S</span><span>Ç</span><span>P</span><span>C</span><span>C</span><span>P</span></div>
+</header>
+
+<main id="aylar"></main>
+<noscript><p>Bu uygulama için tarayıcıda JavaScript açık olmalıdır.</p></noscript>
+
+<div class="perde" id="perde"></div>
+<section class="dinle" id="dinle" aria-label="Sesle ekleme" hidden>
+  <button class="yuvar cam dinle-kapat" id="dinleKapat" aria-label="Vazgeç"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  <div class="dinle-yazi">
+    <p id="duyulan" aria-live="polite"></p>
+    <p class="soluk" id="dinleIpucu"></p>
+  </div>
+  <form class="yaz cam" id="yazForm" hidden>
+    <input id="yazAlan" type="text" enterkeyhint="done" autocomplete="off" placeholder="Yarın saat 10'da çiçek al" aria-label="Hatırlatma cümlesi">
+    <button class="gonder" aria-label="Ekle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+  </form>
+  <button class="hap cam" id="yazAc">Yazarak ekle</button>
+</section>
+
+<button class="mikrofon" id="mikrofon" aria-label="Sesle hatırlatma ekle">
+  <canvas id="kure" width="480" height="480" aria-hidden="true"></canvas>
+  <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11.500" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/></svg>
+</button>
+
+<div class="onay cam" id="onay" role="status" hidden></div>
+
+<dialog class="sayfa cam" id="gunSayfa" aria-labelledby="gunBaslik"></dialog>
+<dialog class="sayfa cam" id="duzenSayfa" aria-labelledby="duzenBaslik"></dialog>
+
+<dialog class="nobet" id="nobet" aria-label="Başucu modu">
+  <div><p id="nobetSaat"></p><p id="nobetGun"></p></div>
+  <div class="nobet-sira cam" id="nobetSira"></div>
+  <button class="hap cam" id="nobetKapat">Başucu modunu kapat</button>
+</dialog>
+
+<dialog class="cal" id="cal" aria-labelledby="calMesaj">
+  <canvas id="calKure" width="720" height="720" aria-hidden="true"></canvas>
+  <p id="calZaman"></p>
+  <h2 id="calMesaj"></h2>
+  <p id="calSes" hidden>Sesi duymak için ekrana dokunun</p>
+  <div class="cal-dugme">
+    <button class="cam" id="calErtele">10 dakika sonra</button>
+    <button class="tamam" id="calTamam">Tamam</button>
+  </div>
+</dialog>
+
+<script src="cozumle.js"></script>
+<script src="kure.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,5 +1,5 @@
 'use strict';
-const SURUM_NO = 3; // sw.js içindeki SURUM ve index.html içindeki ?v= ile birlikte artırılır
+const SURUM_NO = 4; // sw.js içindeki SURUM ve index.html içindeki ?v= ile birlikte artırılır
 const $ = s => document.querySelector(s);
 const mod = (a, n) => ((a % n) + n) % n;
 
@@ -14,14 +14,32 @@ const RENKLER = [
 const TURLER = { mp3: 'audio/mpeg', m4a: 'audio/mp4', aac: 'audio/aac', wav: 'audio/wav', flac: 'audio/flac', aif: 'audio/aiff', aiff: 'audio/aiff', caf: 'audio/x-caf', ogg: 'audio/ogg', opus: 'audio/ogg', mp4: 'audio/mp4', m4v: 'audio/mp4', mov: 'video/quicktime' };
 
 /* ---------- Depo ---------- */
-const depo = new Promise((coz, red) => {
-  const i = indexedDB.open('plak', 1);
-  i.onupgradeneeded = () => { i.result.createObjectStore('sarki', { keyPath: 'id' }); i.result.createObjectStore('ses'); };
-  i.onsuccess = () => coz(i.result);
-  i.onerror = () => red(i.error);
-});
+let depo = null;
+function depoAc() {
+  return new Promise((coz, red) => {
+    const i = indexedDB.open('plak', 1);
+    i.onupgradeneeded = () => { i.result.createObjectStore('sarki', { keyPath: 'id' }); i.result.createObjectStore('ses'); };
+    i.onsuccess = () => { i.result.onclose = () => { depo = null; }; coz(i.result); };
+    i.onerror = () => red(i.error);
+  });
+}
+/* iOS'ta depo, uygulama yeni açılmışken bazen hiç yanıt vermez; yeniden istenir. */
+async function depoIste() {
+  let son;
+  for (const sure of [700, 1500, 3000, 6000]) {
+    try { return await Promise.race([depoAc(), new Promise((_, red) => setTimeout(() => red(new Error('zaman aşımı')), sure))]); }
+    catch (h) { son = h; await new Promise(c => setTimeout(c, 80)); }
+  }
+  throw son;
+}
+function depoHazir() {
+  if (!depo) { const d = depo = depoIste(); d.catch(() => { if (depo === d) depo = null; }); }
+  return depo;
+}
 async function islem(kip, is) {
-  const t = (await depo).transaction(['sarki', 'ses'], kip);
+  let t;
+  try { t = (await depoHazir()).transaction(['sarki', 'ses'], kip); }
+  catch { depo = null; t = (await depoHazir()).transaction(['sarki', 'ses'], kip); } // arka planda bağlantı kopmuş olabilir
   const istek = is(t.objectStore('sarki'), t.objectStore('ses'));
   return new Promise((coz, red) => {
     t.oncomplete = () => coz(istek && istek.result);
@@ -31,6 +49,7 @@ async function islem(kip, is) {
 const yaz = (s, ses) => islem('readwrite', (a, b) => { a.put(s); if (ses) b.put(ses, s.id); });
 
 /* ---------- Durum ---------- */
+let acildi = false;     // kayıtlı durum okunmadan üstüne yazılmasın
 let sarkilar = [];      // eklenme sırasıyla
 let sira = [];          // çalma sırası (şarkı kimlikleri)
 let yer = 0;            // sira içindeki konum
@@ -44,7 +63,10 @@ const bul = id => sarkilar.find(s => s.id === id);
 const simdiki = () => bul(sira[yer]);
 
 function durumYaz() {
-  try { localStorage.setItem('plak', JSON.stringify({ id: sira[yer], sira, renk, karisik, sure: ses.currentTime || bekleyenSure })); } catch { /* saklanamazsa baştan başlar */ }
+  if (!acildi) return;
+  // liste: kapaksız kopya; açılışta depo beklenmeden ekrana gelir
+  const liste = sarkilar.map(({ kapak, ...s }) => s);
+  try { localStorage.setItem('plak', JSON.stringify({ liste, id: sira[yer], sira, renk, karisik, sure: ses.currentTime || bekleyenSure })); } catch { /* saklanamazsa baştan başlar */ }
 }
 
 /* ---------- Sahne: üç plak (önceki, çalan, sonraki) ---------- */
@@ -112,11 +134,11 @@ function komsulariHazirla() {
   for (const [id, u] of adresler) if (!gerek.has(id)) { URL.revokeObjectURL(u); adresler.delete(id); }
   gerek.forEach(id => adresAl(id).catch(() => {}));
 }
-let yukNo = 0;
+let yukNo = 0, calIstendi = false;
 function sesiKoy(cal) {
   const s = simdiki(), no = ++yukNo;
   if (!s) return;
-  const koy = u => { ses.src = u; if (cal) oynat(); komsulariHazirla(); };
+  const koy = u => { ses.src = u; if (cal || calIstendi) oynat(); komsulariHazirla(); };
   if (adresler.has(s.id)) koy(adresler.get(s.id));
   else {
     ses.pause();
@@ -124,6 +146,7 @@ function sesiKoy(cal) {
   }
 }
 function oynat() {
+  calIstendi = !ses.src;
   if (ses.src) ses.play().catch(h => { if (h.name === 'NotAllowedError') bildir('Başlatmak için çal düğmesine dokunun.'); });
 }
 const calDur = () => { if (ses.paused) oynat(); else ses.pause(); };
@@ -296,6 +319,7 @@ $('#begen').onclick = () => {
   s.begeni = !s.begeni;
   $('#begen').setAttribute('aria-pressed', s.begeni);
   yaz(s).catch(() => bildir('Beğeni kaydedilemedi.'));
+  durumYaz();
 };
 $('#geri').onclick = () => git(-1);
 if ('mediaSession' in navigator) {
@@ -517,23 +541,50 @@ $('#listeKapat').onclick = () => $('#pencere').close();
 $('#pencere').addEventListener('click', e => { if (e.target === e.currentTarget) { const r = e.target.getBoundingClientRect(); if (e.clientY < r.top || e.clientX < r.left || e.clientX > r.right || e.clientY > r.bottom) e.target.close(); } });
 
 /* ---------- Açılış ---------- */
+function sirayiKur(kayitli, id) {
+  const var_ = new Set(sarkilar.map(s => s.id));
+  sira = kayitli.filter(q => var_.has(q));
+  sarkilar.forEach(s => { if (!sira.includes(s.id)) sira.push(s.id); });
+  yer = Math.max(0, sira.indexOf(id));
+}
 (async () => {
   let k = {};
   try { k = JSON.parse(localStorage.getItem('plak')) || {}; } catch { /* ilk açılış */ }
-  try { sarkilar = (await islem('readonly', a => a.getAll())).sort((a, b) => a.no - b.no); }
-  catch { bildir('Şarkı deposu açılamadı. Özel gezinme kapalıyken yeniden deneyin.'); }
-  const var_ = new Set(sarkilar.map(s => s.id));
-  sira = (k.sira || []).filter(id => var_.has(id));
-  sarkilar.forEach(s => { if (!sira.includes(s.id)) sira.push(s.id); });
-  yer = Math.max(0, sira.indexOf(k.id));
+  sarkilar = k.liste || [];
   renk = k.renk || 0;
   karisik = !!k.karisik;
+  sirayiKur(k.sira || [], k.id);
   if (sira.length && sira[yer] === k.id) bekleyenSure = k.sure || 0;
   $('#karistir').setAttribute('aria-pressed', karisik);
   plaklariBoya();
   yerlestir(0, false);
+  const hemen = sira.length > 0;
+  if (hemen) { acildi = true; yaziGuncelle(); sesiKoy(false); }
+
+  let kayitlar;
+  const oku = async () => { kayitlar = await islem('readonly', a => a.getAll()); };
+  try { await oku(); } catch {
+    try { await oku(); } catch {
+      // Şarkılar silinmiş gibi boş ekran gösterilmez.
+      bildir('Şarkılar şu an okunamıyor. Uygulamayı kapatıp yeniden açın.');
+      return;
+    }
+  }
+  const gelen = new Map(kayitlar.map(s => [s.id, s])), onceki = new Set((k.liste || []).map(s => s.id)), eskiId = sira[yer];
+  sarkilar.forEach(s => { if (gelen.has(s.id)) s.kapak = gelen.get(s.id).kapak; });
+  const kalan = sarkilar.filter(s => gelen.has(s.id) || !onceki.has(s.id)); // bu arada eklenenler kalır
+  const eksik = kayitlar.filter(s => !bul(s.id));
+  const degisti = eksik.length || kalan.length !== sarkilar.length;
+  if (degisti) {
+    sarkilar = [...kalan, ...eksik].sort((a, b) => a.no - b.no);
+    sirayiKur(hemen ? sira : k.sira || [], hemen ? eskiId : k.id);
+    if (!hemen && sira[yer] === k.id) bekleyenSure = k.sure || 0;
+  }
+  acildi = true;
+  if (!bekleyen) plaklariBoya();
   yaziGuncelle();
-  if (sira.length) sesiKoy(false);
+  if (sira.length && sira[yer] !== (hemen ? eskiId : null)) sesiKoy(false);
+  durumYaz();
 })();
 
 $('#surum').textContent = `Sürüm ${SURUM_NO}`;

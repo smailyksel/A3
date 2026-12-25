@@ -1,10 +1,11 @@
-/* Plak: çevrimdışı çalışma.
-   Uygulama dosyaları ilk açılışta cihaza alınır. İnternet varken dosyaların
-   güncel hali indirilir, yokken cihazdaki kopya kullanılır. Şarkılar burada
-   değil, uygulamanın kendi deposunda (IndexedDB) durur.
-   Dosyalarda değişiklik yapıldığında SURUM artırılmalıdır. */
+/* Plak: çevrimdışı çalışma ve anında açılış.
+   Uygulama dosyaları kurulumda cihaza alınır ve hep oradan açılır; internet
+   beklenmez. Yeni sürüm arka planda iner, hazır olunca sayfa ona geçer.
+   Şarkılar burada değil, uygulamanın kendi deposunda (IndexedDB) durur.
+   Dosyalarda değişiklik yapıldığında SURUM artırılmalıdır; artırılmazsa
+   değişiklik kurulu uygulamalara ulaşmaz. */
 
-const SURUM = 'plak-v3';
+const SURUM = 'plak-v4';
 
 const DOSYALAR = [
   './',
@@ -38,44 +39,14 @@ self.addEventListener('activate', e => {
   );
 });
 
-function sakla(istek, yanit) {
-  if (yanit && yanit.ok && yanit.type === 'basic') {
-    const kopya = yanit.clone();
-    caches.open(SURUM).then(c => c.put(istek, kopya)).catch(() => {});
-  }
-  return yanit;
-}
-
-// Önce ağ; üç saniyede yanıt gelmezse ya da ağ yoksa cihazdaki kopya.
-function agOnce(istek, yedek) {
-  const kopya = () => caches.match(istek, { ignoreSearch: true }).then(y => y || (yedek ? caches.match(yedek) : undefined));
-  return new Promise(coz => {
-    let bitti = false;
-    const sure = setTimeout(() => {
-      kopya().then(y => { if (y && !bitti) { bitti = true; coz(y); } });
-    }, 3000);
-    // no-cache: tarayıcının kendi önbelleği yeni sürümü on dakika saklıyordu.
-    fetch(istek.mode === 'navigate' ? istek.url : istek, { cache: 'no-cache' }).then(y => {
-      clearTimeout(sure);
-      sakla(istek, y);
-      if (!bitti) { bitti = true; coz(y); }
-    }).catch(() => {
-      clearTimeout(sure);
-      kopya().then(y => { if (!bitti) { bitti = true; coz(y || Response.error()); } });
-    });
-  });
-}
-
-function kopyaOnce(istek) {
-  return caches.match(istek).then(y => y || fetch(istek).then(yanit => sakla(istek, yanit)));
-}
-
 self.addEventListener('fetch', e => {
   const istek = e.request;
   if (istek.method !== 'GET') return;
   const url = new URL(istek.url);
   if (url.origin !== self.location.origin || !url.pathname.startsWith(KAPSAM)) return;
-  if (istek.mode === 'navigate') { e.respondWith(agOnce(istek, './')); return; }
-  if (/\.(woff2|png)$/.test(url.pathname)) { e.respondWith(kopyaOnce(istek)); return; }
-  e.respondWith(agOnce(istek));
+  e.respondWith(
+    caches.open(SURUM)
+      .then(c => c.match(istek.mode === 'navigate' ? './' : istek, { ignoreSearch: true }))
+      .then(y => y || fetch(istek))
+  );
 });

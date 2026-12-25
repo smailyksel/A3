@@ -2,220 +2,142 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-visual">
 <title>Belge Dönüştür</title>
-<meta name="description" content="Word, PDF, UDF ve JPEG dosyalarını birbirine dönüştürür, belgeleri birleştirir, parmakla imza ekler. Dosyalar cihazdan çıkmaz.">
+<meta name="description" content="Word, PDF, UDF, TIFF ve JPEG belgelerini açar, kırpar, dönüştürür, düzenler, birleştirir ve küçültür. Dosyalar cihazdan çıkmaz.">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#0d0e11">
+<meta name="theme-color" content="#0a162c">
 <meta name="color-scheme" content="dark">
 <meta name="format-detection" content="telephone=no, date=no, address=no, email=no">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Dönüştür">
-<link rel="manifest" href="manifest.webmanifest?v=3">
-<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=2">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=2">
+<link rel="manifest" href="manifest.webmanifest?v=4">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=4">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=4">
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
 <svg class="gizli-svg" aria-hidden="true" focusable="false">
-  <symbol id="i-donustur" viewBox="0 0 24 24"><path d="M4.5 9.5h13M14 5.5l4 4-4 4M19.5 15.5h-13M10 11.5l-4 4 4 4"/></symbol>
-  <symbol id="i-birlestir" viewBox="0 0 24 24"><rect x="4" y="3.5" width="10" height="13" rx="1.6"/><path d="M10 20.5h8.4a1.6 1.6 0 0 0 1.6-1.6V7.5"/><path d="M7 8h4M7 11.5h4"/></symbol>
-  <symbol id="i-imza" viewBox="0 0 24 24"><path d="M3.5 17.5c2.2-4.6 4.4-8.6 6-8.6 1.9 0-.9 6.6 1 6.6 1.3 0 2.1-3 3.4-3 1 0 .7 2.2 1.9 2.2.9 0 1.6-.8 2.4-.8"/><path d="M3.5 20.5h17"/></symbol>
-  <symbol id="i-dosya" viewBox="0 0 24 24"><path d="M6.5 3.5h7.5L18.5 8v12.5h-12z"/><path d="M14 3.5V8h4.5"/></symbol>
-  <symbol id="i-yukle" viewBox="0 0 24 24"><path d="M12 15.5v-11M7.5 9 12 4.5 16.5 9M5 19.5h14"/></symbol>
-  <symbol id="i-indir" viewBox="0 0 24 24"><path d="M12 4v11M7.5 11l4.5 4.5 4.5-4.5M5 19.5h14"/></symbol>
-  <symbol id="i-paylas" viewBox="0 0 24 24"><path d="M12 15V4M8 7.5l4-4 4 4M6 11.5V19h12v-7.5"/></symbol>
-  <symbol id="i-arti" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-kirp" viewBox="0 0 24 24"><path d="M7 2.500V17h14.500M2.500 7H17v14.500"/></symbol>
+  <symbol id="i-don" viewBox="0 0 24 24"><path d="M4 8.500h15M15.500 5 19 8.500 15.500 12M20 15.500H5M8.500 12 5 15.500 8.500 19"/></symbol>
+  <symbol id="i-kalem" viewBox="0 0 24 24"><path d="M4.500 19.500l1-4.200L16.300 4.500a1.400 1.400 0 0 1 2 0l1.200 1.200a1.400 1.400 0 0 1 0 2L8.700 18.500zM14.500 6.300l3.200 3.200"/></symbol>
+  <symbol id="i-paylas" viewBox="0 0 24 24"><path d="M12 14.500V3M8.200 6.500 12 2.800l3.800 3.700M8 9.500H6.500A1.500 1.500 0 0 0 5 11v8.500A1.500 1.500 0 0 0 6.500 21h11a1.500 1.500 0 0 0 1.500-1.500V11a1.500 1.500 0 0 0-1.500-1.500H16"/></symbol>
+  <symbol id="i-ara" viewBox="0 0 24 24"><circle cx="10.500" cy="10.500" r="6.500"/><path d="m15.500 15.500 5 5"/></symbol>
+  <symbol id="i-nokta" viewBox="0 0 24 24"><path d="M5.500 12h.01M12 12h.01M18.500 12h.01" stroke-width="2.800"/></symbol>
+  <symbol id="i-arti" viewBox="0 0 24 24"><path d="M12 4.500v15M4.500 12h15"/></symbol>
   <symbol id="i-kapat" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
-  <symbol id="i-yukari" viewBox="0 0 24 24"><path d="m6 14.5 6-6 6 6"/></symbol>
-  <symbol id="i-asagi" viewBox="0 0 24 24"><path d="m6 9.5 6 6 6-6"/></symbol>
-  <symbol id="i-sol" viewBox="0 0 24 24"><path d="M14.5 5.5 8 12l6.5 6.5"/></symbol>
-  <symbol id="i-sag" viewBox="0 0 24 24"><path d="M9.5 5.5 16 12l-6.5 6.5"/></symbol>
-  <symbol id="i-tik" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
-  <symbol id="i-kilit" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></symbol>
-  <symbol id="i-bilgi" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.6v.2"/></symbol>
-  <symbol id="i-sil" viewBox="0 0 24 24"><path d="M5 7h14M9.5 7V4.5h5V7M7 7l.8 12.5h8.4L17 7"/></symbol>
-  <symbol id="i-kalem" viewBox="0 0 24 24"><path d="M4 20l1-4L16.5 4.5l3 3L8 19z"/></symbol>
-  <symbol id="i-kopya" viewBox="0 0 24 24"><rect x="8" y="8" width="11.5" height="11.5" rx="1.8"/><path d="M5 15.5V6.2A1.7 1.7 0 0 1 6.7 4.5H15"/></symbol>
-  <symbol id="i-uyari" viewBox="0 0 24 24"><path d="M12 4.5 3.5 19.5h17z"/><path d="M12 10.5v4.2M12 17v.2"/></symbol>
+  <symbol id="i-tik" viewBox="0 0 24 24"><path d="m5 12.800 4.700 4.700L19.500 6.500"/></symbol>
+  <symbol id="i-geri" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-ileri" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 24 24"><path d="M4.500 12h15M13.500 6l6 6-6 6"/></symbol>
+  <symbol id="i-kose" viewBox="0 0 24 24"><path d="M4 9V5.500A1.500 1.500 0 0 1 5.500 4H9M15 4h3.500A1.500 1.500 0 0 1 20 5.500V9M20 15v3.500a1.500 1.500 0 0 1-1.500 1.500H15M9 20H5.500A1.500 1.500 0 0 1 4 18.500V15"/></symbol>
+  <symbol id="i-dondur" viewBox="0 0 24 24"><path d="M19.500 12a7.500 7.500 0 1 1-2.200-5.300M19.500 3.500v4h-4"/></symbol>
+  <symbol id="i-dosya" viewBox="0 0 24 24"><path d="M7 3h7l4.500 4.500V19.500A1.500 1.500 0 0 1 17 21H7a1.500 1.500 0 0 1-1.500-1.500v-15A1.500 1.500 0 0 1 7 3zM14 3v4.500h4.500"/></symbol>
+  <symbol id="i-yazi" viewBox="0 0 24 24"><path d="M5 7.500V5h14v2.500M12 5v14.500M9 19.500h6"/></symbol>
+  <symbol id="i-silgi" viewBox="0 0 24 24"><path d="m4.500 14.500 9-9a1.500 1.500 0 0 1 2.100 0l3.900 3.900a1.500 1.500 0 0 1 0 2.100L12 19H8.500l-4-4a.4.4 0 0 1 0-.5zM9 10l6 6M12 19h7.500"/></symbol>
+  <symbol id="i-imza" viewBox="0 0 24 24"><path d="M3.500 16c2.400-5 4.600-9.500 6-9.500s-.9 7.500.9 7.500 2-3 3.400-3 .5 2.500 1.900 2.500 1.500-1 2.800-1M4 20h16"/></symbol>
+  <symbol id="i-birlestir" viewBox="0 0 24 24"><rect x="4" y="3.500" width="10" height="13" rx="1.800"/><path d="M10 20.500h8.200a1.800 1.800 0 0 0 1.800-1.800V8"/></symbol>
+  <symbol id="i-kucult" viewBox="0 0 24 24"><path d="M9.500 3.500v6h-6M14.500 20.500v-6h6M9.500 9.500l-6-6M14.500 14.500l6 6"/></symbol>
+  <symbol id="i-sil" viewBox="0 0 24 24"><path d="M4.500 6.500h15M9 6.500V4h6v2.500M6.500 6.500l.8 13h9.400l.8-13"/></symbol>
+  <symbol id="i-geral" viewBox="0 0 24 24"><path d="M8.500 4.500 4.500 8.500l4 4M4.500 8.500H14a5.500 5.500 0 0 1 0 11h-3.500"/></symbol>
+  <symbol id="i-bilgi" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M12 11v5.500M12 7.600v.2"/></symbol>
+  <symbol id="i-indir" viewBox="0 0 24 24"><path d="M12 4v11M7.500 11l4.500 4.500 4.500-4.500M5 19.500h14"/></symbol>
+  <symbol id="i-tut" viewBox="0 0 24 24"><path d="M5 9h14M5 15h14"/></symbol>
+  <symbol id="i-ad" viewBox="0 0 24 24"><path d="M4 7h16M4 12h10M4 17h7"/></symbol>
+  <symbol id="i-kopya" viewBox="0 0 24 24"><rect x="8" y="8" width="11.500" height="11.500" rx="1.800"/><path d="M5 15.500V6.200A1.700 1.700 0 0 1 6.700 4.500H15"/></symbol>
+  <symbol id="i-yukari" viewBox="0 0 24 24"><path d="m6 14.500 6-6 6 6"/></symbol>
+  <symbol id="i-asagi" viewBox="0 0 24 24"><path d="m6 9.500 6 6 6-6"/></symbol>
+  <symbol id="i-uyari" viewBox="0 0 24 24"><path d="M12 4.500 3.500 19.500h17zM12 10.500v4.200M12 17v.2"/></symbol>
+  <symbol id="i-goz" viewBox="0 0 24 24"><path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="2.800"/></symbol>
 </svg>
+<input type="file" id="dosyaSec" class="gizli" multiple tabindex="-1" aria-hidden="true">
 
-<div class="uyg" id="uyg" data-sekme="donustur">
-  <header class="ust">
-    <div class="ust-yazi">
-      <p class="ust-etiket">Word · PDF · UDF · JPEG</p>
-      <h1 id="baslik">Belge Dönüştür</h1>
-    </div>
-    <button type="button" class="simge-dugme" id="bilgiAc" aria-label="Uygulama hakkında"><svg class="ikon" aria-hidden="true"><use href="#i-bilgi"/></svg></button>
-  </header>
+<div class="uyg" id="uyg">
+  <noscript><p class="bos-yazi">Bu uygulamanın çalışması için tarayıcıda JavaScript açık olmalıdır.</p></noscript>
 
-  <main class="icerik" id="icerik">
-
-    <!-- Dönüştür -->
-    <section class="pano" id="panoDonustur" data-pano="donustur" aria-labelledby="sekmeDonustur">
-      <label class="birak" id="dBirak">
-        <input type="file" id="dSec" class="gizli" multiple accept=".docx,.pdf,.udf,.jpg,.jpeg,.png,.heic,.webp,image/*,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
-        <span class="birak-ikon"><svg class="ikon" aria-hidden="true"><use href="#i-yukle"/></svg></span>
-        <b>Dosya seçin</b>
-        <span>Word, PDF, UDF ya da fotoğraf</span>
-      </label>
-
-      <div class="akis" id="dAkis" hidden>
-        <ul class="liste" id="dListe"></ul>
-        <label class="metin-dugme ekle-dugme"><input type="file" id="dEkle" class="gizli" multiple accept=".docx,.pdf,.udf,.jpg,.jpeg,.png,.heic,.webp,image/*,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"><svg class="ikon ikon-k" aria-hidden="true"><use href="#i-arti"/></svg>Dosya ekle</label>
-
-        <div class="secim" id="dHedefKutu">
-          <h2 class="bas">Hangi biçime</h2>
-          <div class="hedefler" id="dHedefler" role="radiogroup" aria-label="Hedef biçim"></div>
-        </div>
-
-        <div class="secim" id="dPdfMod" hidden>
-          <h2 class="bas">PDF nasıl aktarılsın</h2>
-          <div class="ikili" role="radiogroup" aria-label="PDF aktarma biçimi">
-            <label class="secenek"><input type="radio" name="pdfMod" value="metin" checked><span class="nokta" aria-hidden="true"></span><span class="secenek-yazi"><b>Düzenlenebilir metin</b><small>Yazı metin olarak aktarılır; taranmış sayfalar resim olur.</small></span></label>
-            <label class="secenek"><input type="radio" name="pdfMod" value="goruntu"><span class="nokta" aria-hidden="true"></span><span class="secenek-yazi"><b>Sayfa görüntüsü</b><small>Sayfalar olduğu gibi resim olarak aktarılır; yazı düzenlenemez.</small></span></label>
-          </div>
-        </div>
-
-      </div>
-      <p class="uyari-kutu" id="dUyari" hidden></p>
-      <p class="mahrem"><svg class="ikon ikon-k" aria-hidden="true"><use href="#i-kilit"/></svg>Dosyalar bu cihazda işlenir, hiçbir yere gönderilmez.</p>
-    </section>
-
-    <!-- Birleştir -->
-    <section class="pano" id="panoBirlestir" data-pano="birlestir" aria-labelledby="sekmeBirlestir" hidden>
-      <label class="birak" id="bBirak">
-        <input type="file" id="bSec" class="gizli" multiple accept=".docx,.pdf,.udf,.jpg,.jpeg,.png,.heic,.webp,image/*,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
-        <span class="birak-ikon"><svg class="ikon" aria-hidden="true"><use href="#i-birlestir"/></svg></span>
-        <b>Birleştirilecek dosyaları seçin</b>
-        <span>PDF, Word, UDF ve fotoğraflar tek PDF olur</span>
-      </label>
-
-      <div class="akis" id="bAkis" hidden>
-        <ul class="liste" id="bListe"></ul>
-        <label class="metin-dugme ekle-dugme"><input type="file" id="bEkle" class="gizli" multiple accept=".docx,.pdf,.udf,.jpg,.jpeg,.png,.heic,.webp,image/*,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"><svg class="ikon ikon-k" aria-hidden="true"><use href="#i-arti"/></svg>Dosya ekle</label>
-        <div class="alan" id="bAdKutu">
-          <label for="bAd">Birleşik dosyanın adı</label>
-          <div class="alan-satir"><input type="text" id="bAd" value="birlesik" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done"><span class="uzanti">.pdf</span></div>
-        </div>
-        <div class="sonuc" id="bSonuc" hidden></div>
-      </div>
-      <p class="uyari-kutu" id="bUyari" hidden></p>
-      <p class="mahrem"><svg class="ikon ikon-k" aria-hidden="true"><use href="#i-kilit"/></svg>Dosyalar bu cihazda işlenir, hiçbir yere gönderilmez.</p>
-    </section>
-
-    <!-- İmzala -->
-    <section class="pano" id="panoImzala" data-pano="imzala" aria-labelledby="sekmeImzala" hidden>
-      <label class="birak" id="iBirak">
-        <input type="file" id="iSec" class="gizli" accept=".docx,.pdf,.udf,.jpg,.jpeg,.png,.heic,.webp,image/*,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
-        <span class="birak-ikon"><svg class="ikon" aria-hidden="true"><use href="#i-imza"/></svg></span>
-        <b>İmzalanacak belgeyi seçin</b>
-        <span>İmzanızı parmağınızla atıp belgenin üzerine yerleştirin</span>
-      </label>
-
-      <div class="akis imza-akis" id="iAkis" hidden>
-        <div class="imza-ust">
-          <p class="dosya-adi" id="iAd"></p>
-          <button type="button" class="dugme dugme-kucuk dugme-sade" id="iKapat"><svg class="ikon ikon-k" aria-hidden="true"><use href="#i-kapat"/></svg><span>Kapat</span></button>
-        </div>
-        <div class="sayfa-alan" id="iAlan">
-          <div class="sayfa-kutu" id="iKutu"><canvas id="iTuval"></canvas></div>
-        </div>
-        <div class="sayfa-gez">
-          <button type="button" class="yuvarlak" id="iOnceki" aria-label="Önceki sayfa"><svg class="ikon" aria-hidden="true"><use href="#i-sol"/></svg></button>
-          <span id="iSayfa" aria-live="polite"></span>
-          <button type="button" class="yuvarlak" id="iSonraki" aria-label="Sonraki sayfa"><svg class="ikon" aria-hidden="true"><use href="#i-sag"/></svg></button>
-        </div>
-        <div class="imza-araclar">
-          <button type="button" class="dugme" id="iEkle"><svg class="ikon ikon-k" aria-hidden="true"><use href="#i-imza"/></svg><span>İmza ekle</span></button>
-          <button type="button" class="dugme dugme-sade" id="iYeni"><svg class="ikon ikon-k" aria-hidden="true"><use href="#i-kalem"/></svg><span>Yeni imza çiz</span></button>
-          <button type="button" class="dugme dugme-sade" id="iHepsine" hidden><svg class="ikon ikon-k" aria-hidden="true"><use href="#i-kopya"/></svg><span>Tüm sayfalara koy</span></button>
-        </div>
-        <p class="kucuk" id="iIpucu">İmzayı sürükleyerek taşıyın, köşesinden tutup büyütün ya da küçültün.</p>
-        <div class="sonuc" id="iSonuc" hidden></div>
-      </div>
-      <p class="uyari-kutu" id="iUyari" hidden></p>
-      <p class="hukuk-notu" id="iNot">Bu bölüm, parmakla atılan imzanın görüntüsünü belgeye yerleştirir. Bu görüntü, 5070 sayılı Elektronik İmza Kanunu'nun 4. maddesinde tanımlanan güvenli elektronik imza değildir.</p>
-    </section>
-
-    <noscript><p class="uyari-kutu">Bu uygulamanın çalışması için tarayıcıda JavaScript açık olmalıdır.</p></noscript>
+  <!-- Açılış -->
+  <main class="ekran" id="e-giris">
+    <header class="ust"><button type="button" class="cam yuv" id="gAra" aria-label="Belgelerde ara"><svg class="ikon" aria-hidden="true"><use href="#i-ara"/></svg></button><label class="cam arama" id="gAramaKutu" hidden><svg class="ikon ikon-k" aria-hidden="true"><use href="#i-ara"/></svg><input type="search" id="gArama" placeholder="Belge adı" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"></label><button type="button" class="cam yuv" id="gMenu" aria-label="Diğer işlemler"><svg class="ikon" aria-hidden="true"><use href="#i-nokta"/></svg></button></header>
+    <div class="sergi-alan"><div class="sergi" id="sergi" tabindex="0" aria-label="Son belgeler"></div>
+      <div class="cam kunye" id="kunye" aria-live="polite"><b id="kAd"></b><span id="kBilgi"></span></div></div>
+    <div class="kiremitler"><button type="button" class="cam kiremit" id="gKirp"><svg class="ikon" aria-hidden="true"><use href="#i-kirp"/></svg><span>Kırp</span></button><button type="button" class="cam kiremit" id="gDonustur"><svg class="ikon" aria-hidden="true"><use href="#i-don"/></svg><span>Dönüştür</span></button><button type="button" class="cam kiremit" id="gDuzenle"><svg class="ikon" aria-hidden="true"><use href="#i-kalem"/></svg><span>Düzenle</span></button><button type="button" class="cam kiremit" id="gPaylas"><svg class="ikon" aria-hidden="true"><use href="#i-paylas"/></svg><span>Paylaş</span></button></div>
+    <button type="button" class="cam genis" id="gSec"><svg class="ikon" aria-hidden="true"><use href="#i-arti"/></svg><span>Dosya Seç</span></button>
   </main>
 
-  <div class="eylem" id="eylem" hidden>
-    <button type="button" class="dugme dugme-ana dugme-genis" id="eylemDugme"></button>
-  </div>
+  <!-- Görüntüle -->
+  <section class="ekran" id="e-goster" hidden>
+    <header class="ust"><button type="button" class="cam yuv" id="sGeri" aria-label="Geri"><svg class="ikon" aria-hidden="true"><use href="#i-geri"/></svg></button><span class="cam baslik" id="sSayfa"></span><button type="button" class="cam yuv" id="sMenu" aria-label="Diğer işlemler"><svg class="ikon" aria-hidden="true"><use href="#i-nokta"/></svg></button></header>
+    <div class="okuma" id="okuma"><div class="okuma-ic" id="okumaIc"></div></div>
+  </section>
 
-  <nav class="sekmeler" aria-label="Bölümler" role="tablist">
-    <button type="button" role="tab" id="sekmeDonustur" data-sekme="donustur" aria-selected="true"><svg class="ikon" aria-hidden="true"><use href="#i-donustur"/></svg><span>Dönüştür</span></button>
-    <button type="button" role="tab" id="sekmeBirlestir" data-sekme="birlestir" aria-selected="false"><svg class="ikon" aria-hidden="true"><use href="#i-birlestir"/></svg><span>Birleştir</span></button>
-    <button type="button" role="tab" id="sekmeImzala" data-sekme="imzala" aria-selected="false"><svg class="ikon" aria-hidden="true"><use href="#i-imza"/></svg><span>İmzala</span></button>
-  </nav>
+  <!-- Kırp -->
+  <section class="ekran" id="e-kirp" hidden>
+    <header class="ust"><button type="button" class="cam yuv" id="kKapat" aria-label="Vazgeç"><svg class="ikon" aria-hidden="true"><use href="#i-kapat"/></svg></button><h1>Kırp</h1><button type="button" class="cam yuv" id="kTamam" aria-label="Kırp ve kaydet"><svg class="ikon" aria-hidden="true"><use href="#i-tik"/></svg></button></header>
+    <div class="kirp-alan" id="kAlan"><div class="kirp-sayfa" id="kSayfa"><canvas id="kTuval"></canvas></div>
+      <svg class="kirp-cizim" id="kCizim" aria-hidden="true"><path id="kMaske" fill-rule="evenodd"/><path id="kCizgi"/><g id="kTutamak"></g></svg>
+      <div class="mercek" id="kMercek" hidden><canvas width="240" height="240"></canvas></div></div>
+    <div class="kirp-alt">
+      <div class="kirp-sira"><div class="cam sayfa-hap" id="kSayfaHap" hidden><button type="button" id="kOnceki" aria-label="Önceki sayfa"><svg class="ikon ikon-k" aria-hidden="true"><use href="#i-geri"/></svg></button><span id="kSayfaNo"></span><button type="button" id="kSonraki" aria-label="Sonraki sayfa"><svg class="ikon ikon-k" aria-hidden="true"><use href="#i-ileri"/></svg></button></div>
+        <output class="cam derece" id="kDerece">0°</output>
+        <button type="button" class="cam sayfa-hap tum" id="kTum" aria-pressed="false" hidden>Tüm sayfalar</button></div>
+      <div class="cam cetvel" id="kCetvel" role="slider" tabindex="0" aria-label="Eğim" aria-valuemin="-20" aria-valuemax="20" aria-valuenow="0"><i class="cizgiler" id="kCizgiler"></i><i class="ibre"></i></div>
+      <div class="uclu"><button type="button" class="cam hap" id="kOto"><svg class="ikon" aria-hidden="true"><use href="#i-kose"/></svg><span>Otomatik</span></button><button type="button" class="cam hap" id="kDon"><svg class="ikon" aria-hidden="true"><use href="#i-dondur"/></svg><span>Döndür</span></button><button type="button" class="cam hap" id="kA4" aria-pressed="false"><svg class="ikon" aria-hidden="true"><use href="#i-dosya"/></svg><span>A4</span></button></div>
+    </div>
+  </section>
+
+  <!-- Dönüştür -->
+  <section class="ekran" id="e-donustur" hidden>
+    <header class="ust"><button type="button" class="cam yuv" id="dGeri" aria-label="Geri"><svg class="ikon" aria-hidden="true"><use href="#i-geri"/></svg></button><h1 class="cam baslik">Dönüştür</h1><button type="button" class="cam yuv" id="dMenu" aria-label="Seçenekler"><svg class="ikon" aria-hidden="true"><use href="#i-nokta"/></svg></button></header>
+    <div class="ikili"><div class="cam kart"><div class="kart-ic"><canvas id="dOnce"></canvas><b class="etiket" id="dOnceEt"></b></div></div><span class="cam yuv ok" aria-hidden="true"><svg class="ikon" aria-hidden="true"><use href="#i-ok"/></svg></span><div class="cam kart"><div class="kart-ic"><canvas id="dSonra"></canvas><b class="etiket" id="dSonraEt"></b></div></div></div>
+    <p class="belge-adi" id="dAd"></p>
+    <div class="cam teker-kutu"><div class="teker" id="dTeker" role="listbox" tabindex="0" aria-label="Hedef biçim"></div></div>
+    <label class="anahtar"><span>Aslını sakla</span><input type="checkbox" id="dSakla" checked><i aria-hidden="true"></i></label>
+    <button type="button" class="cam genis" id="dBasla"><span>Dönüştür</span></button>
+  </section>
+
+  <!-- Boyutu küçült -->
+  <section class="ekran" id="e-kucult" hidden>
+    <header class="ust"><button type="button" class="cam yuv" id="cGeri" aria-label="Geri"><svg class="ikon" aria-hidden="true"><use href="#i-geri"/></svg></button><h1 class="cam baslik">Boyutu Küçült</h1><span class="yuv-bos"></span></header>
+    <div class="ikili boyutlar"><div class="cam boyut"><small>Şimdi</small><b id="cOnce"></b></div><span class="cam yuv ok" aria-hidden="true"><svg class="ikon" aria-hidden="true"><use href="#i-ok"/></svg></span><div class="cam boyut"><small>En çok</small><b id="cSonra"></b></div></div>
+    <p class="belge-adi" id="cAd"></p>
+    <div class="cam teker-kutu"><div class="teker" id="cTeker" role="listbox" tabindex="0" aria-label="Hedef boyut"></div></div>
+    <label class="anahtar"><span>Aslını sakla</span><input type="checkbox" id="cSakla" checked><i aria-hidden="true"></i></label>
+    <button type="button" class="cam genis" id="cBasla"><svg class="ikon" aria-hidden="true"><use href="#i-kucult"/></svg><span>Küçült</span></button>
+  </section>
+
+  <!-- Birleştir -->
+  <section class="ekran" id="e-birlestir" hidden>
+    <header class="ust"><button type="button" class="cam yuv" id="bGeri" aria-label="Geri"><svg class="ikon" aria-hidden="true"><use href="#i-geri"/></svg></button><h1 class="cam baslik">Birleştir</h1><button type="button" class="cam yuv" id="bEkle" aria-label="Belge ekle"><svg class="ikon" aria-hidden="true"><use href="#i-arti"/></svg></button></header>
+    <ul class="siralama" id="bListe"></ul>
+    <label class="cam ad-satir"><span>Dosya adı</span><input type="text" id="bAd" value="birlesik" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done"></label>
+    <button type="button" class="cam genis" id="bBasla"><svg class="ikon" aria-hidden="true"><use href="#i-birlestir"/></svg><span>Birleştir</span></button>
+  </section>
+
+  <!-- Düzenle -->
+  <section class="ekran" id="e-duzen" hidden>
+    <header class="ust"><button type="button" class="cam yuv" id="zGeri" aria-label="Geri"><svg class="ikon" aria-hidden="true"><use href="#i-geri"/></svg></button><button type="button" class="cam baslik" id="zSayfa" aria-label="Sayfalar"></button><button type="button" class="cam yuv" id="zTamam" aria-label="Kaydet"><svg class="ikon" aria-hidden="true"><use href="#i-tik"/></svg></button></header>
+    <div class="masa" id="zMasa"><div class="kagit" id="zKagit"><canvas id="zTuval"></canvas><canvas id="zKalem"></canvas><div class="katman" id="zKatman"></div></div>
+      <div class="cam ek-cubuk" id="zEk" hidden></div>
+      <div class="cam araclar" id="zAraclar" role="toolbar" aria-label="Araçlar"><button type="button" data-arac="yazi" aria-label="Yazı" aria-pressed="false"><svg class="ikon" aria-hidden="true"><use href="#i-yazi"/></svg></button><button type="button" data-arac="kalem" aria-label="Çiz" aria-pressed="false"><svg class="ikon" aria-hidden="true"><use href="#i-kalem"/></svg></button><button type="button" data-arac="karala" aria-label="Karala" aria-pressed="false"><svg class="ikon" aria-hidden="true"><use href="#i-silgi"/></svg></button><button type="button" data-arac="imza" aria-label="İmza" aria-pressed="false"><svg class="ikon" aria-hidden="true"><use href="#i-imza"/></svg></button><button type="button" data-arac="dondur" aria-label="Döndür" aria-pressed="false"><svg class="ikon" aria-hidden="true"><use href="#i-dondur"/></svg></button></div></div>
+    <div class="cam durum-cubuk"><span id="zDurum"></span><span class="durum-dugmeler"><button type="button" id="zGeral" aria-label="Geri al"><svg class="ikon" aria-hidden="true"><use href="#i-geral"/></svg></button><button type="button" id="zOnceki" aria-label="Önceki sayfa"><svg class="ikon" aria-hidden="true"><use href="#i-geri"/></svg></button><button type="button" id="zSonraki" aria-label="Sonraki sayfa"><svg class="ikon" aria-hidden="true"><use href="#i-ileri"/></svg></button><button type="button" class="cam kalici" id="zKalici" hidden>Kalıcı sil</button></span></div>
+  </section>
 </div>
 
-<!-- İmza çizme penceresi -->
-<dialog class="pencere" id="imzaPencere" aria-labelledby="imzaBaslik">
-  <div class="pencere-bas">
-    <h2 id="imzaBaslik">İmzanızı Atın</h2>
-    <button type="button" class="simge-dugme" id="imzaKapat" aria-label="Kapat"><svg class="ikon" aria-hidden="true"><use href="#i-kapat"/></svg></button>
-  </div>
-  <div class="pencere-govde">
-    <div class="imza-kagit"><canvas id="imzaTuval" aria-label="İmza alanı"></canvas><span class="imza-cizgi" aria-hidden="true"></span><span class="imza-yer" id="imzaYer">Parmağınızla ya da kalemle buraya imzalayın</span></div>
-    <div class="imza-secenek">
-      <div class="murekkep" role="radiogroup" aria-label="Mürekkep rengi">
-        <label><input type="radio" name="murekkep" value="#1b2a6b" checked><span class="renk" style="--renk:#1b2a6b"></span>Lacivert</label>
-        <label><input type="radio" name="murekkep" value="#111111"><span class="renk" style="--renk:#111111"></span>Siyah</label>
-      </div>
-      <button type="button" class="dugme dugme-kucuk dugme-sade" id="imzaTemizle"><svg class="ikon ikon-k" aria-hidden="true"><use href="#i-sil"/></svg><span>Temizle</span></button>
-    </div>
-    <label class="anahtar">
-      <span class="anahtar-yazi"><b>İmzayı bu cihazda sakla</b><small>Sonraki belgelerde yeniden çizmeden kullanılır. Yalnızca bu cihazda durur.</small></span>
-      <input type="checkbox" id="imzaSakla" checked>
-      <span class="anahtar-kol" aria-hidden="true"></span>
-    </label>
-    <button type="button" class="dugme dugme-ana dugme-genis" id="imzaKullan" disabled>Bu imzayı kullan</button>
-  </div>
-</dialog>
+<dialog class="pano" id="pano"><div class="cam pano-ic" id="panoIc"></div></dialog>
 
-<!-- Bilgi penceresi -->
-<dialog class="pencere" id="bilgiPencere" aria-labelledby="bilgiBaslik">
-  <div class="pencere-bas">
-    <h2 id="bilgiBaslik">Belge Dönüştür</h2>
-    <button type="button" class="simge-dugme" id="bilgiKapat" aria-label="Kapat"><svg class="ikon" aria-hidden="true"><use href="#i-kapat"/></svg></button>
-  </div>
-  <div class="pencere-govde">
-    <section class="bolum">
-      <h3 class="bas">Neler yapar</h3>
-      <ul class="donusumler">
-        <li><b>Word</b><span>PDF, UDF</span></li>
-        <li><b>PDF</b><span>Word, UDF</span></li>
-        <li><b>UDF</b><span>Word, PDF</span></li>
-        <li><b>JPEG, PNG</b><span>PDF, Word, UDF, JPEG, PNG</span></li>
-      </ul>
-      <p class="kucuk">Birleştir bölümü PDF, Word, UDF ve fotoğrafları seçtiğiniz sırayla tek PDF yapar. İmzala bölümü parmakla atılan imzayı belgeye yerleştirir.</p>
-    </section>
-    <section class="bolum">
-      <h3 class="bas">Gizlilik</h3>
-      <p class="kucuk">Bütün işlemler bu cihazın içinde yapılır. Seçtiğiniz dosyalar internete gönderilmez, uygulamada da saklanmaz; ekranı kapattığınızda silinir.</p>
-    </section>
-    <section class="bolum">
-      <h3 class="bas">Bilinmesi gerekenler</h3>
-      <p class="kucuk">Dilekçe gibi yazı ağırlıklı belgelerde paragraflar, kalın ve italik yazı, hizalama, sekmeler, tablolar ve resimler korunur. Metin kutusu, çok sütunlu sayfa, şekil gibi karmaşık düzenler sadeleşir. PDF'den Word'e ve UDF'ye geçişte yazı yeniden paragraflara ayrılır; tablolar sütun boşluklarıyla düz metin olur, PDF'nin içindeki resimler aktarılmaz. Sayfayı olduğu gibi isterseniz “Sayfa görüntüsü” seçeneğini kullanın. Eski .doc dosyalarını önce Word'de .docx olarak kaydedin.</p>
-      <p class="kucuk">Elektronik imzalı bir UDF ya da PDF başka biçime çevrildiğinde üzerindeki elektronik imza yeni dosyaya geçmez.</p>
-    </section>
-    <section class="bolum" id="sakliImzaBolum" hidden>
-      <h3 class="bas">Saklanan imza</h3>
-      <div class="sakli-imza"><img id="sakliImzaResim" alt="Saklanan imza"><button type="button" class="dugme dugme-kucuk" id="sakliImzaSil"><svg class="ikon ikon-k" aria-hidden="true"><use href="#i-sil"/></svg><span>İmzayı sil</span></button></div>
-    </section>
-    <section class="bolum" id="kurulum" hidden>
-      <h3 class="bas">Uygulama olarak ekleme</h3>
-      <p class="kucuk" id="kurulumYazi"></p>
-    </section>
-  </div>
-</dialog>
+<dialog class="pano" id="imzaPencere" aria-labelledby="imzaBaslik"><div class="cam pano-ic">
+  <div class="pano-bas"><h2 id="imzaBaslik">İmza</h2><button type="button" class="yuv-k" id="imzaKapat" aria-label="Kapat"><svg class="ikon ikon-k" aria-hidden="true"><use href="#i-kapat"/></svg></button></div>
+  <div class="imza-kagit"><canvas id="imzaTuval" aria-label="İmza alanı"></canvas><span class="imza-cizgi" aria-hidden="true"></span></div>
+  <div class="imza-secenek"><label><input type="radio" name="murekkep" value="#1b2a6b" checked><i style="--r:#1b2a6b"></i>Lacivert</label><label><input type="radio" name="murekkep" value="#111111"><i style="--r:#111"></i>Siyah</label><button type="button" id="imzaTemizle">Temizle</button></div>
+  <label class="anahtar"><span>İmzayı bu cihazda sakla</span><input type="checkbox" id="imzaSakla" checked><i aria-hidden="true"></i></label>
+  <p class="not">Bu, imzanın görüntüsüdür; 5070 sayılı Elektronik İmza Kanunu’nun 4. maddesindeki güvenli elektronik imza değildir.</p>
+  <button type="button" class="cam genis" id="imzaKullan" disabled><span>Belgeye ekle</span></button>
+</div></dialog>
 
-<div class="bildirim" id="bildirim" role="status" aria-live="polite" hidden></div>
+<div class="ortu" id="ortu" role="status" aria-live="polite" hidden><div class="cam ortu-ic"><span class="halka" aria-hidden="true"></span><b id="ortuYazi"></b><small id="ortuAlt"></small></div></div>
+<div class="cam bildirim" id="bildirim" role="status" aria-live="polite" hidden></div>
 
 <script src="motor/temel.js"></script>
 <script src="motor/udf.js"></script>
@@ -223,7 +145,13 @@
 <script src="motor/docx-yaz.js"></script>
 <script src="motor/pdf-yaz.js"></script>
 <script src="motor/pdf-oku.js"></script>
+<script src="motor/kaynak.js"></script>
+<script src="motor/kirp.js"></script>
+<script src="motor/kucult.js"></script>
+<script src="motor/duzen.js"></script>
 <script src="motor/islem.js"></script>
 <script src="app.js"></script>
+<script src="ekran-kirp.js"></script>
+<script src="ekran-duzen.js"></script>
 </body>
 </html>

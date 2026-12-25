@@ -5,13 +5,16 @@
    yokken cihazdaki kopya kullanılır. Seçilen belgeler burada saklanmaz.
    Dosyalarda değişiklik yapıldığında SURUM artırılmalıdır. */
 
-const SURUM = 'donustur-v3';
+const SURUM = 'donustur-v4';
 
 const DOSYALAR = [
   './',
   'index.html',
   'app.css',
   'app.js',
+  'ekran-kirp.js',
+  'ekran-duzen.js',
+  'zemin.webp',
   'manifest.webmanifest',
   'motor/temel.js',
   'motor/udf.js',
@@ -20,7 +23,12 @@ const DOSYALAR = [
   'motor/pdf-yaz.js',
   'motor/pdf-oku.js',
   'motor/islem.js',
+  'motor/kaynak.js',
+  'motor/kirp.js',
+  'motor/kucult.js',
+  'motor/duzen.js',
   'vendor/fflate.js',
+  'vendor/utif.js',
   'vendor/pdf-lib.min.js',
   'vendor/fontkit.umd.min.js',
   'vendor/pdf.min.mjs',
@@ -42,14 +50,6 @@ const DOSYALAR = [
   'icons/icon-maskable-512.png',
   'icons/apple-touch-icon.png',
   'icons/favicon-32.png',
-  'fonts/hanken-grotesk-latin-400-normal.woff2',
-  'fonts/hanken-grotesk-latin-500-normal.woff2',
-  'fonts/hanken-grotesk-latin-600-normal.woff2',
-  'fonts/hanken-grotesk-latin-ext-400-normal.woff2',
-  'fonts/hanken-grotesk-latin-ext-500-normal.woff2',
-  'fonts/hanken-grotesk-latin-ext-600-normal.woff2',
-  'fonts/marcellus-latin-400-normal.woff2',
-  'fonts/marcellus-latin-ext-400-normal.woff2',
 ];
 
 const KAPSAM = new URL('./', self.location).pathname;
@@ -110,6 +110,6 @@ self.addEventListener('fetch', e => {
   if (url.origin !== self.location.origin || !url.pathname.startsWith(KAPSAM)) return;
   if (istek.mode === 'navigate') { e.respondWith(agOnce(istek, './')); return; }
   // Kitaplıklar, yazı tipleri ve simgeler sürümle birlikte değişir; cihazdaki kopya yeterlidir.
-  if (/\.(woff2|ttf|png)$/.test(url.pathname) || url.pathname.includes('/vendor/')) { e.respondWith(kopyaOnce(istek)); return; }
+  if (/\.(woff2|ttf|png|webp)$/.test(url.pathname) || url.pathname.includes('/vendor/')) { e.respondWith(kopyaOnce(istek)); return; }
   e.respondWith(agOnce(istek));
 });

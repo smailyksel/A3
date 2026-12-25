@@ -1,4 +1,5 @@
 'use strict';
+const SURUM_NO = 3; // sw.js içindeki SURUM ve index.html içindeki ?v= ile birlikte artırılır
 const $ = s => document.querySelector(s);
 const mod = (a, n) => ((a % n) + n) % n;
 
@@ -330,8 +331,8 @@ function bildir(metin, geriAl) {
 document.querySelectorAll('[data-ekle]').forEach(d => { d.onclick = () => $('#sec').click(); });
 $('#sec').addEventListener('change', async e => {
   const dosyalar = [...e.target.files];
-  e.target.value = '';
   if (dosyalar.length) await ekle(dosyalar);
+  e.target.value = ''; // okuma bitmeden boşaltılırsa seçilen dosyalar kapanabilir
 });
 function karistir(dizi) {
   for (let i = dizi.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [dizi[i], dizi[j]] = [dizi[j], dizi[i]]; }
@@ -379,25 +380,31 @@ async function videodanKapak(dosya) {
     return await kareKirp(v, v.videoWidth, v.videoHeight);
   } catch { return undefined; } finally { v.removeAttribute('src'); v.load(); URL.revokeObjectURL(u); }
 }
+let ekleniyor = false;
 async function ekle(dosyalar) {
-  const ilk = !sira.length, yeni = [];
-  let ayni = 0, olmayan = 0, dolu = false;
+  ekleniyor = true;
+  try { await dosyalariEkle(dosyalar); } finally { ekleniyor = false; }
+}
+async function dosyalariEkle(dosyalar) {
+  const ilk = !sira.length, yeni = [], videolar = [], olmayan = [];
+  let ayni = 0, dolu = false;
   if (dosyalar.length > 1) bildir(`${dosyalar.length} dosya ekleniyor…`);
   for (const d of dosyalar) {
     const uz = d.name.split('.').pop().toLowerCase();
-    if (!/^(audio|video)\//.test(d.type) && !TURLER[uz]) { olmayan++; continue; }
+    if (!/^(audio|video)\//.test(d.type) && !TURLER[uz]) { olmayan.push(`“${kisalt(d.name, 28)}” ses ya da video dosyası değil.`); continue; }
     if (sarkilar.some(s => s.dosya === d.name && s.boy === d.size)) { ayni++; continue; }
     try {
       const veri = await d.arrayBuffer();
       const e = etiketOku(veri, d.name);
-      e.kapak = await kapakHazirla(e.kapak) || (/^video\//.test(d.type) || /^(mp4|m4v|mov)$/.test(uz) ? await videodanKapak(d) : undefined);
+      e.kapak = await kapakHazirla(e.kapak);
       const s = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8), ...e, dosya: d.name, boy: d.size, tur: TURLER[uz] || d.type, no: (sarkilar.at(-1)?.no ?? 0) + 1 };
       await yaz(s, veri);
       sarkilar.push(s);
       yeni.push(s.id);
+      if (!s.kapak && (d.type.startsWith('video/') || /^(mp4|m4v|mov)$/.test(uz))) videolar.push([s, d]);
     } catch (h) {
       if (h?.name === 'QuotaExceededError') { dolu = true; break; }
-      olmayan++;
+      olmayan.push(`“${kisalt(d.name, 28)}” okunamadı (${h?.name || 'hata'}).`);
     }
   }
   if (yeni.length) {
@@ -411,7 +418,16 @@ async function ekle(dosyalar) {
   }
   yaziGuncelle();
   if ($('#pencere').open) listeCiz();
-  bildir([yeni.length && `${yeni.length} şarkı eklendi.`, ayni && `${ayni} şarkı zaten vardı.`, olmayan && `${olmayan} dosya eklenemedi.`, dolu && 'Cihazda yer kalmadığı için ekleme durdu.'].filter(Boolean).join(' '));
+  bildir([yeni.length && `${yeni.length} şarkı eklendi.`, ayni && `${ayni} şarkı zaten vardı.`, olmayan[0], olmayan.length > 1 && `${olmayan.length - 1} dosya daha eklenemedi.`, dolu && 'Cihazda yer kalmadığı için ekleme durdu.'].filter(Boolean).join(' '));
+  // Kapak karesi sonradan aranır; alınamazsa şarkı yine de eklenmiş olur.
+  for (const [s, d] of videolar) {
+    const kapak = await videodanKapak(d);
+    if (!kapak || !bul(s.id)) continue;
+    s.kapak = kapak;
+    await yaz(s).catch(() => {});
+    if (!bekleyen) plaklariBoya();
+    if (s === simdiki()) yaziGuncelle();
+  }
 }
 
 /* ---------- Liste ---------- */
@@ -520,4 +536,14 @@ $('#pencere').addEventListener('click', e => { if (e.target === e.currentTarget)
   if (sira.length) sesiKoy(false);
 })();
 
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+$('#surum').textContent = `Sürüm ${SURUM_NO}`;
+if ('serviceWorker' in navigator) {
+  const eskiVardi = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(k => {
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) k.update().catch(() => {}); });
+  }).catch(() => {});
+  // Yeni sürüm gelince, müzik çalmıyorsa hemen ona geçilir.
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (eskiVardi && ses.paused && !ekleniyor && !$('#pencere').open) { durumYaz(); location.reload(); }
+  });
+}

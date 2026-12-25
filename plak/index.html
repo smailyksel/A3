@@ -17,7 +17,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preload" href="fonts/urbanist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="app.css?v=3">
 </head>
 <body data-durum="yukleniyor">
 <svg class="gizli-svg" aria-hidden="true" focusable="false">
@@ -66,11 +66,12 @@
   </div>
   <ul id="liste"></ul>
   <button class="cam dugme genis" type="button" data-ekle><svg><use href="#i-arti"/></svg>Dosyalardan müzik ekle</button>
+  <p class="surum" id="surum"></p>
 </dialog>
 
-<input type="file" id="sec" multiple hidden accept="audio/*,.mp3,.m4a,.aac,.wav,.flac,.aif,.aiff,.caf,.ogg,.opus,video/mp4,video/quicktime,.mp4,.m4v,.mov">
+<input type="file" id="sec" multiple hidden>
 <div class="bildirim cam" id="bildirim" role="status" aria-live="polite" popover="manual"><span></span><button type="button" hidden>Geri al</button></div>
-<script src="etiket.js"></script>
-<script src="app.js"></script>
+<script src="etiket.js?v=3"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>

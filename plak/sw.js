@@ -4,7 +4,7 @@
    değil, uygulamanın kendi deposunda (IndexedDB) durur.
    Dosyalarda değişiklik yapıldığında SURUM artırılmalıdır. */
 
-const SURUM = 'plak-v2';
+const SURUM = 'plak-v3';
 
 const DOSYALAR = [
   './',
@@ -54,7 +54,8 @@ function agOnce(istek, yedek) {
     const sure = setTimeout(() => {
       kopya().then(y => { if (y && !bitti) { bitti = true; coz(y); } });
     }, 3000);
-    fetch(istek).then(y => {
+    // no-cache: tarayıcının kendi önbelleği yeni sürümü on dakika saklıyordu.
+    fetch(istek.mode === 'navigate' ? istek.url : istek, { cache: 'no-cache' }).then(y => {
       clearTimeout(sure);
       sakla(istek, y);
       if (!bitti) { bitti = true; coz(y); }

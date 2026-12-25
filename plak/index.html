@@ -17,7 +17,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preload" href="fonts/urbanist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="app.css?v=4">
+<link rel="stylesheet" href="app.css?v=5">
 </head>
 <body data-durum="yukleniyor">
 <svg class="gizli-svg" aria-hidden="true" focusable="false">
@@ -53,6 +53,7 @@
     <button class="cam dugme dolu" id="begen" type="button" aria-label="Beğen" aria-pressed="false"><svg><use href="#i-kalp"/></svg></button>
     <div class="yazi bos"><h2>Plağa müzik koy</h2><p>Dosyalar uygulamasından bir ya da birden çok şarkı seç. Şarkılar yalnızca bu cihazda saklanır.</p></div>
     <button class="cam dugme genis bos" type="button" data-ekle><svg><use href="#i-arti"/></svg>Dosyalardan müzik seç</button>
+    <p class="surum bos" data-bilgi></p>
   </section>
   <noscript><p>Bu uygulamanın çalışması için tarayıcıda JavaScript açık olmalıdır.</p></noscript>
 </main>
@@ -66,12 +67,12 @@
   </div>
   <ul id="liste"></ul>
   <button class="cam dugme genis" type="button" data-ekle><svg><use href="#i-arti"/></svg>Dosyalardan müzik ekle</button>
-  <p class="surum" id="surum"></p>
+  <p class="surum" data-bilgi></p>
 </dialog>
 
 <input type="file" id="sec" multiple hidden>
 <div class="bildirim cam" id="bildirim" role="status" aria-live="polite" popover="manual"><span></span><button type="button" hidden>Geri al</button></div>
-<script src="etiket.js?v=4"></script>
-<script src="app.js?v=4"></script>
+<script src="etiket.js?v=5"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>

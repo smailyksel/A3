@@ -76,7 +76,7 @@ main { position: fixed; inset: 0; overflow: hidden; }
 .pencere::backdrop { background: rgba(4, 8, 24, .45); }
 .pencere-ust { display: flex; align-items: center; gap: 10px; }
 .pencere-ust h2 { flex: 1; font-size: 28px; font-weight: 700; padding-left: 4px; }
-.surum { margin: -6px 0 -8px; text-align: center; font-size: 13px; color: var(--soluk); }
+.surum { margin: -4px 0 -8px; text-align: center; font-size: 13px; color: var(--soluk); }
 #liste { flex: 1; overflow-y: auto; list-style: none; overscroll-behavior: contain; }
 #liste li { display: flex; align-items: center; border-top: 1px solid rgba(255, 255, 255, .13); }
 #liste button { border: 0; background: none; cursor: pointer; }

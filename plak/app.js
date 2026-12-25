@@ -1,5 +1,5 @@
 'use strict';
-const SURUM_NO = 4; // sw.js içindeki SURUM ve index.html içindeki ?v= ile birlikte artırılır
+const SURUM_NO = 5; // sw.js içindeki SURUM ve index.html içindeki ?v= ile birlikte artırılır
 const $ = s => document.querySelector(s);
 const mod = (a, n) => ((a % n) + n) % n;
 
@@ -37,16 +37,48 @@ function depoHazir() {
   return depo;
 }
 async function islem(kip, is) {
+  // strict: yazılan, uygulama hemen kapatılsa da diske inmiş olur
+  const ayar = kip === 'readwrite' ? { durability: 'strict' } : {};
   let t;
-  try { t = (await depoHazir()).transaction(['sarki', 'ses'], kip); }
-  catch { depo = null; t = (await depoHazir()).transaction(['sarki', 'ses'], kip); } // arka planda bağlantı kopmuş olabilir
+  try { t = (await depoHazir()).transaction(['sarki', 'ses'], kip, ayar); }
+  catch { depo = null; t = (await depoHazir()).transaction(['sarki', 'ses'], kip, ayar); } // arka planda bağlantı kopmuş olabilir
   const istek = is(t.objectStore('sarki'), t.objectStore('ses'));
   return new Promise((coz, red) => {
     t.oncomplete = () => coz(istek && istek.result);
     t.onabort = t.onerror = () => red(t.error);
   });
 }
-const yaz = (s, ses) => islem('readwrite', (a, b) => { a.put(s); if (ses) b.put(ses, s.id); });
+const yaz = async (s, ses) => {
+  await islem('readwrite', (a, b) => { a.put(s); if (ses) b.put(ses, s.id); });
+  if (ses) yedek.koy(s, ses);
+};
+
+/* Yedek: iPhone'da asıl depo kimi açılışlarda boş gelebildiği için her şarkının
+   bir kopyası ayrı bir depoda (Cache Storage) durur; eksilen oradan tamamlanır.
+   Adı "plak-" ile başlamaz, çünkü sw.js eski sürümleri o ada bakarak siler. */
+const yedek = {
+  ac: () => caches.open('muzik-plak'),
+  yol: id => new URL(`yedek/${id}`, location.href).href,
+  async koy({ kapak, ...s }, ses) {
+    try {
+      const { usage = 0, quota = Infinity } = await navigator.storage?.estimate?.() || {};
+      if (usage + ses.byteLength > quota * .6) return;
+      await (await this.ac()).put(this.yol(s.id), new Response(ses, { headers: { 'x-sarki': encodeURIComponent(JSON.stringify(s)) } }));
+    } catch { /* yedek alınamazsa asıl depo yeter */ }
+  },
+  async sil(id) { try { await (await this.ac()).delete(this.yol(id)); } catch { /* yedek yoktur */ } },
+  // Yanıt gelmezse açılış bekletilmez.
+  async kimlikler() {
+    const oku = async () => (await (await this.ac()).keys()).map(q => q.url.split('/').pop());
+    try { return await Promise.race([oku(), new Promise((_, red) => setTimeout(red, 1500))]); } catch { return []; }
+  },
+  async al(id) {
+    try {
+      const y = await (await this.ac()).match(this.yol(id));
+      return y && { s: JSON.parse(decodeURIComponent(y.headers.get('x-sarki'))), ses: await y.arrayBuffer() };
+    } catch { return undefined; }
+  },
+};
 
 /* ---------- Durum ---------- */
 let acildi = false;     // kayıtlı durum okunmadan üstüne yazılmasın
@@ -116,7 +148,8 @@ const yuklenen = new Map();
 function adresAl(id) {
   if (adresler.has(id)) return Promise.resolve(adresler.get(id));
   if (!yuklenen.has(id)) {
-    yuklenen.set(id, islem('readonly', (a, b) => b.get(id)).then(veri => {
+    yuklenen.set(id, islem('readonly', (a, b) => b.get(id)).catch(() => undefined).then(async veri => {
+      veri ||= (await yedek.al(id))?.ses;
       if (!veri) throw new Error('ses yok');
       const u = URL.createObjectURL(new Blob([veri], { type: bul(id)?.tur || 'audio/mpeg' }));
       adresler.set(id, u);
@@ -407,6 +440,7 @@ async function videodanKapak(dosya) {
 let ekleniyor = false;
 async function ekle(dosyalar) {
   ekleniyor = true;
+  navigator.storage?.persist?.().then(bilgiYaz).catch(() => {});
   try { await dosyalariEkle(dosyalar); } finally { ekleniyor = false; }
 }
 async function dosyalariEkle(dosyalar) {
@@ -437,7 +471,7 @@ async function dosyalariEkle(dosyalar) {
     gecisiBitir();
     plaklariBoya();
     komsulariHazirla();
-    navigator.storage?.persist?.().catch(() => {});
+    bilgiYaz();
     durumYaz();
   }
   yaziGuncelle();
@@ -489,6 +523,7 @@ async function sil(id) {
   try {
     veri = await islem('readonly', (a, b) => b.get(id));
     await islem('readwrite', (a, b) => { a.delete(id); b.delete(id); });
+    await yedek.sil(id);
   } catch { bildir('Şarkı silinemedi.'); return; }
   gecisiBitir();
   sarkilar = sarkilar.filter(q => q !== s);
@@ -541,6 +576,27 @@ $('#listeKapat').onclick = () => $('#pencere').close();
 $('#pencere').addEventListener('click', e => { if (e.target === e.currentTarget) { const r = e.target.getBoundingClientRect(); if (e.clientY < r.top || e.clientX < r.left || e.clientX > r.right || e.clientY > r.bottom) e.target.close(); } });
 
 /* ---------- Açılış ---------- */
+/* Yedeği olmayan (eski sürümde eklenmiş) şarkılar sırayla yedeklenir. */
+async function yedekleriTamamla() {
+  const olan = new Set(await yedek.kimlikler());
+  for (const s of [...sarkilar]) {
+    if (olan.has(s.id)) continue;
+    const ses = await islem('readonly', (a, b) => b.get(s.id)).catch(() => undefined);
+    if (ses && bul(s.id)) await yedek.koy(s, ses);
+  }
+  bilgiYaz();
+}
+/* Bilgi satırı: sorun olduğunda tek ekran görüntüsünden nedeni anlaşılsın. */
+let kurtarilan = 0, acilis = 1;
+try { acilis = (+localStorage.getItem('plak-acilis') || 0) + 1; localStorage.setItem('plak-acilis', acilis); } catch { acilis = 0; }
+async function bilgiYaz() {
+  const [kalici, alan, y] = await Promise.all([
+    navigator.storage?.persisted?.().catch(() => null), navigator.storage?.estimate?.().catch(() => null), yedek.kimlikler()]);
+  const ekran = navigator.standalone || matchMedia('(display-mode: standalone)').matches ? 'ana ekran' : 'tarayıcı';
+  const metin = [`Sürüm ${SURUM_NO}`, ekran, `açılış ${acilis}`, `şarkı ${sarkilar.length}`, `yedek ${y.length}`,
+    kurtarilan && `kurtarılan ${kurtarilan}`, `kalıcı ${kalici ? 'evet' : 'hayır'}`, alan && `${Math.round((alan.usage || 0) / 1e6)} MB`].filter(Boolean).join(' · ');
+  document.querySelectorAll('[data-bilgi]').forEach(p => { p.textContent = metin; });
+}
 function sirayiKur(kayitli, id) {
   const var_ = new Set(sarkilar.map(s => s.id));
   sira = kayitli.filter(q => var_.has(q));
@@ -562,10 +618,30 @@ function sirayiKur(kayitli, id) {
   if (hemen) { acildi = true; yaziGuncelle(); sesiKoy(false); }
 
   let kayitlar;
-  const oku = async () => { kayitlar = await islem('readonly', a => a.getAll()); };
+  const oku = async () => {
+    kayitlar = await islem('readonly', a => a.getAll());
+    // Daha önce şarkı vardıysa boş yanıta hemen inanılmaz; depo yeniden açılıp bakılır.
+    for (let i = 0; i < 3 && !kayitlar.length && (k.liste?.length || k.sira?.length); i++) {
+      try { (await depo)?.close(); } catch { /* zaten kapalı */ }
+      depo = null;
+      await new Promise(c => setTimeout(c, 250));
+      kayitlar = await islem('readonly', a => a.getAll());
+    }
+    const var_ = new Set(kayitlar.map(s => s.id));
+    for (const id of await yedek.kimlikler()) {
+      if (var_.has(id)) continue;
+      const y = await yedek.al(id);
+      if (!y) continue;
+      const s = { ...y.s, kapak: await kapakHazirla(etiketOku(y.ses, y.s.dosya).kapak) };
+      kayitlar.push(s);
+      kurtarilan++;
+      islem('readwrite', (a, b) => { a.put(s); b.put(y.ses, id); }).catch(() => {});
+    }
+  };
   try { await oku(); } catch {
     try { await oku(); } catch {
       // Şarkılar silinmiş gibi boş ekran gösterilmez.
+      bilgiYaz();
       bildir('Şarkılar şu an okunamıyor. Uygulamayı kapatıp yeniden açın.');
       return;
     }
@@ -582,12 +658,13 @@ function sirayiKur(kayitli, id) {
   }
   acildi = true;
   if (!bekleyen) plaklariBoya();
+  bilgiYaz();
+  setTimeout(yedekleriTamamla, 4000);
   yaziGuncelle();
   if (sira.length && sira[yer] !== (hemen ? eskiId : null)) sesiKoy(false);
   durumYaz();
 })();
 
-$('#surum').textContent = `Sürüm ${SURUM_NO}`;
 if ('serviceWorker' in navigator) {
   const eskiVardi = !!navigator.serviceWorker.controller;
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(k => {

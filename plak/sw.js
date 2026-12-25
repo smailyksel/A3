@@ -5,7 +5,7 @@
    Dosyalarda değişiklik yapıldığında SURUM artırılmalıdır; artırılmazsa
    değişiklik kurulu uygulamalara ulaşmaz. */
 
-const SURUM = 'plak-v4';
+const SURUM = 'plak-v5';
 
 const DOSYALAR = [
   './',

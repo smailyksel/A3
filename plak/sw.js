@@ -4,7 +4,7 @@
    değil, uygulamanın kendi deposunda (IndexedDB) durur.
    Dosyalarda değişiklik yapıldığında SURUM artırılmalıdır. */
 
-const SURUM = 'plak-v1';
+const SURUM = 'plak-v2';
 
 const DOSYALAR = [
   './',

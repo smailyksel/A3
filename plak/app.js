@@ -10,7 +10,7 @@ const RENKLER = [
   ['#6b1a6a', '#350b36', '#e283dc'], ['#5c5313', '#2c2707', '#d9cb63'], ['#7a2420', '#3b0f0d', '#f28d82'],
   ['#35505f', '#17262f', '#a5c3d3'],
 ];
-const TURLER = { mp3: 'audio/mpeg', m4a: 'audio/mp4', aac: 'audio/aac', wav: 'audio/wav', flac: 'audio/flac', aif: 'audio/aiff', aiff: 'audio/aiff', caf: 'audio/x-caf', ogg: 'audio/ogg', opus: 'audio/ogg' };
+const TURLER = { mp3: 'audio/mpeg', m4a: 'audio/mp4', aac: 'audio/aac', wav: 'audio/wav', flac: 'audio/flac', aif: 'audio/aiff', aiff: 'audio/aiff', caf: 'audio/x-caf', ogg: 'audio/ogg', opus: 'audio/ogg', mp4: 'audio/mp4', m4v: 'audio/mp4', mov: 'video/quicktime' };
 
 /* ---------- Depo ---------- */
 const depo = new Promise((coz, red) => {
@@ -338,6 +338,13 @@ function karistir(dizi) {
   return dizi;
 }
 /* Kapak kare kırpılır ve küçültülür; plağın etiketine ve kilit ekranına konur. */
+async function kareKirp(kaynak, en, boy) {
+  const k = Math.min(en, boy), t = document.createElement('canvas');
+  t.width = t.height = 512;
+  t.getContext('2d').drawImage(kaynak, (en - k) / 2, (boy - k) / 2, k, k, 0, 0, 512, 512);
+  const b = await new Promise(c => t.toBlob(c, 'image/jpeg', .86));
+  return b ? b.arrayBuffer() : undefined;
+}
 async function kapakHazirla(ham) {
   if (!ham) return undefined;
   const u = URL.createObjectURL(new Blob([ham]));
@@ -345,12 +352,32 @@ async function kapakHazirla(ham) {
     const i = new Image();
     i.src = u;
     await i.decode();
-    const k = Math.min(i.naturalWidth, i.naturalHeight), t = document.createElement('canvas');
-    t.width = t.height = 512;
-    t.getContext('2d').drawImage(i, (i.naturalWidth - k) / 2, (i.naturalHeight - k) / 2, k, k, 0, 0, 512, 512);
-    const b = await new Promise(c => t.toBlob(c, 'image/jpeg', .86));
-    return b ? await b.arrayBuffer() : undefined;
+    return await kareKirp(i, i.naturalWidth, i.naturalHeight);
   } catch { return undefined; } finally { URL.revokeObjectURL(u); }
+}
+/* Video dosyasının yalnızca sesi çalınır; içinden alınan tek kare kapak olur.
+   Kare dört saniyede alınamazsa şarkı kapaksız eklenir. */
+async function videodanKapak(dosya) {
+  const v = document.createElement('video'), u = URL.createObjectURL(dosya);
+  const bekle = ad => new Promise((coz, red) => {
+    v.addEventListener(ad, coz, { once: true });
+    v.addEventListener('error', red, { once: true });
+    setTimeout(red, 4000);
+  });
+  try {
+    v.muted = v.playsInline = true;
+    v.preload = 'auto';
+    const hazir = bekle('loadedmetadata');
+    v.src = u;
+    v.load();
+    await hazir;
+    if (!v.videoWidth) return undefined;
+    const sarildi = bekle('seeked');
+    v.currentTime = Math.min(1, v.duration / 4 || 0) || .01;
+    await sarildi;
+    if (v.readyState < 2) await bekle('loadeddata');
+    return await kareKirp(v, v.videoWidth, v.videoHeight);
+  } catch { return undefined; } finally { v.removeAttribute('src'); v.load(); URL.revokeObjectURL(u); }
 }
 async function ekle(dosyalar) {
   const ilk = !sira.length, yeni = [];
@@ -358,12 +385,12 @@ async function ekle(dosyalar) {
   if (dosyalar.length > 1) bildir(`${dosyalar.length} dosya ekleniyor…`);
   for (const d of dosyalar) {
     const uz = d.name.split('.').pop().toLowerCase();
-    if (!d.type.startsWith('audio/') && !TURLER[uz]) { olmayan++; continue; }
+    if (!/^(audio|video)\//.test(d.type) && !TURLER[uz]) { olmayan++; continue; }
     if (sarkilar.some(s => s.dosya === d.name && s.boy === d.size)) { ayni++; continue; }
     try {
       const veri = await d.arrayBuffer();
       const e = etiketOku(veri, d.name);
-      e.kapak = await kapakHazirla(e.kapak);
+      e.kapak = await kapakHazirla(e.kapak) || (/^video\//.test(d.type) || /^(mp4|m4v|mov)$/.test(uz) ? await videodanKapak(d) : undefined);
       const s = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8), ...e, dosya: d.name, boy: d.size, tur: TURLER[uz] || d.type, no: (sarkilar.at(-1)?.no ?? 0) + 1 };
       await yaz(s, veri);
       sarkilar.push(s);

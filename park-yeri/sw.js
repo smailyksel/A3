@@ -4,7 +4,7 @@
    değil, uygulamanın kendi deposunda durur.
    Dosyalarda değişiklik yapıldığında SURUM artırılmalıdır. */
 
-const SURUM = 'park-yeri-v1';
+const SURUM = 'park-yeri-v2';
 
 const DOSYALAR = [
   './',
@@ -17,21 +17,16 @@ const DOSYALAR = [
   'icons/icon-maskable-512.png',
   'icons/apple-touch-icon.png',
   'icons/favicon-32.png',
-  'fonts/hanken-grotesk-latin-400-normal.woff2',
-  'fonts/hanken-grotesk-latin-500-normal.woff2',
-  'fonts/hanken-grotesk-latin-600-normal.woff2',
-  'fonts/hanken-grotesk-latin-ext-400-normal.woff2',
-  'fonts/hanken-grotesk-latin-ext-500-normal.woff2',
-  'fonts/hanken-grotesk-latin-ext-600-normal.woff2',
-  'fonts/marcellus-latin-400-normal.woff2',
-  'fonts/marcellus-latin-ext-400-normal.woff2',
+  'gorsel/kahraman.webp',
+  'vendor/leaflet.js',
+  'vendor/leaflet.css',
 ];
 
 const KAPSAM = new URL('./', self.location).pathname;
 
 self.addEventListener('install', e => {
   e.waitUntil(
-    caches.open(SURUM).then(c => c.addAll(DOSYALAR)).then(() => self.skipWaiting())
+    caches.open(SURUM).then(c => c.addAll(DOSYALAR.map(d => new Request(d, { cache: 'reload' })))).then(() => self.skipWaiting())
   );
 });
 
@@ -80,6 +75,6 @@ self.addEventListener('fetch', e => {
   const url = new URL(istek.url);
   if (url.origin !== self.location.origin || !url.pathname.startsWith(KAPSAM)) return;
   if (istek.mode === 'navigate') { e.respondWith(agOnce(istek, './')); return; }
-  if (/\.(woff2|png)$/.test(url.pathname)) { e.respondWith(kopyaOnce(istek)); return; }
+  if (/\.(webp|png)$/.test(url.pathname)) { e.respondWith(kopyaOnce(istek)); return; }
   e.respondWith(agOnce(istek));
 });

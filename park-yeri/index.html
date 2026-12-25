@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Park Yeri</title>
-<meta name="description" content="Aracı bıraktığınız yeri tek dokunuşla kaydedin. Konum, fotoğraf ve not yalnızca bu cihazda tutulur.">
+<meta name="description" content="Aracı bıraktığınız yeri kaydedin, dönüşte yönünü ve uzaklığını görün. Kayıtlar yalnızca bu cihazda tutulur.">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#0d0e11">
+<meta name="theme-color" content="#04141d">
 <meta name="color-scheme" content="dark">
 <meta name="format-detection" content="telephone=no, date=no, address=no, email=no">
 <meta name="mobile-web-app-capable" content="yes">
@@ -26,36 +26,43 @@
   <symbol id="i-paylas" viewBox="0 0 24 24"><path d="M12 15V4M8 7.5l4-4 4 4M6 11.5V19h12v-7.5"/></symbol>
   <symbol id="i-kamera" viewBox="0 0 24 24"><path d="M4 8.5h3.2L8.8 6h6.4l1.6 2.5H20v10H4z"/><circle cx="12" cy="13.2" r="3.2"/></symbol>
   <symbol id="i-pusula" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></symbol>
-  <symbol id="i-bilgi" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.6v.2"/></symbol>
+  <symbol id="i-bilgi" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M12 11v5.500M12 7.600v.2"/></symbol>
+  <symbol id="i-simsek" viewBox="0 0 24 24"><path d="M13 3 5.500 13.500H11L10.500 21 18.500 10.500H13z"/></symbol>
+  <symbol id="i-gecmis" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.600-5.900M4 4.500V9h4.500M12 8v4.500l3 1.800"/></symbol>
+  <symbol id="i-tamam" viewBox="0 0 24 24"><path d="m5 12.500 4.800 4.800L19.500 7.500"/></symbol>
+  <symbol id="i-harita" viewBox="0 0 24 24"><path d="m9 4.500-5 2v13l5-2 6 2 5-2v-13l-5 2zM9 4.500v13M15 6.500v13"/></symbol>
+  <symbol id="i-buyut" viewBox="0 0 24 24"><path d="M14 5h5v5M10 19H5v-5M19 5l-6 6M5 19l6-6"/></symbol>
+  <symbol id="i-sigdir" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><circle cx="12" cy="12" r="2.500"/></symbol>
+  <symbol id="i-not" viewBox="0 0 24 24"><path d="M5 19l1-4L16 5l3 3L9 18zM13.500 7.500l3 3"/></symbol>
+  <symbol id="i-cop" viewBox="0 0 24 24"><path d="M5 7h14M10 7V4.500h4V7M7 7l.8 12.500h8.400L17 7"/></symbol>
+  <symbol id="i-yapistir" viewBox="0 0 24 24"><path d="M9 5H6v15h12V5h-3"/><path d="M9 3.500h6v3H9zM9 11.500h6M9 15h4"/></symbol>
 </svg>
 
 <a class="atla" href="#icerik">İçeriğe geç</a>
+<div class="fon" aria-hidden="true"></div>
 
 <div class="uyg">
   <header class="ust">
-    <div class="ust-yazi">
-      <p class="ust-etiket" id="ustEtiket"></p>
-      <h1>Park Yeri</h1>
-    </div>
-    <div class="ust-islem">
-      <button type="button" class="simge-dugme" data-act="bilgi" aria-label="Bilgi"><svg class="ikon" aria-hidden="true"><use href="#i-bilgi"/></svg></button>
+    <h1>Park Yeri</h1>
+    <div class="ust-islem cam">
+      <button type="button" data-act="oto" aria-label="Otomatik kayıt"><svg class="ikon" aria-hidden="true"><use href="#i-simsek"/></svg></button>
+      <button type="button" data-act="gecmis" aria-label="Geçmiş"><svg class="ikon" aria-hidden="true"><use href="#i-gecmis"/></svg></button>
+      <button type="button" data-act="bilgi" aria-label="Bilgi"><svg class="ikon" aria-hidden="true"><use href="#i-bilgi"/></svg></button>
     </div>
   </header>
 
-  <main class="icerik" id="icerik" tabindex="-1">
+  <main id="icerik" tabindex="-1">
     <div id="govde"></div>
-    <noscript><p class="bos">Bu uygulamanın çalışması için tarayıcıda JavaScript açık olmalıdır.</p></noscript>
+    <noscript><p>Bu uygulamanın çalışması için tarayıcıda JavaScript açık olmalıdır.</p></noscript>
   </main>
 
-  <div class="eylem-cubugu" id="eylemCubugu" hidden>
-    <button type="button" class="eylem-dugme" data-act="kaydet" aria-label="Park yerini kaydet"><svg class="ikon" aria-hidden="true"><use href="#i-igne"/></svg></button>
-    <p class="eylem-ipucu">Park yerini kaydet</p>
-  </div>
+  <div class="rihtim" id="rihtim" hidden></div>
 </div>
 
 <input type="file" id="fotoSec" accept="image/*" capture="environment" hidden>
 
 <dialog class="pencere" id="pencere"></dialog>
+<dialog class="harita-pencere" id="haritaPencere"></dialog>
 <dialog class="pencere pencere-kucuk" id="onay"></dialog>
 <div class="bildirim" id="bildirim" role="status" aria-live="polite" hidden></div>
 

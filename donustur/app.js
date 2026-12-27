@@ -20,14 +20,16 @@
   const adsiz = ad => String(ad || '').replace(/\.[a-z0-9]{1,5}$/i, '') || 'belge';
   const adTemiz = (ad, vars) => (String(ad || '').replace(/[\\/:*?"<>|\u0000-\u001f]/g, ' ').trim().slice(0, 120) || vars);
   const TUR_ET = { docx: 'DOCX', udf: 'UDF', pdf: 'PDF', tiff: 'TIFF', txt: 'TXT', jpg: 'JPEG', png: 'PNG' };
-  const altTur = b => (b.tur === 'resim' ? (/\.png$/i.test(b.ad) ? 'png' : 'jpg') : b.tur);
+  const altTur = b => (b.tur === 'resim' || b.tur === 'demet' ? (/\.png$/i.test(b.ad) ? 'png' : 'jpg') : b.tur);
   const turYaz = b => TUR_ET[altTur(b)] || 'Belge';
 
   let bildirimSure = 0;
-  function bildir(yazi) {
+  // eylem: { yazi, is } verilirse bildirimde bir düğme çıkar (geri alma gibi).
+  function bildir(yazi, eylem) {
     clearTimeout(bildirimSure);
-    $('bildirim').textContent = yazi; $('bildirim').hidden = false;
-    bildirimSure = setTimeout(() => { $('bildirim').hidden = true; }, 4200);
+    const k = $('bildirim'); k.textContent = yazi; k.classList.toggle('eylemli', !!eylem); k.hidden = false;
+    if (eylem) { const d = document.createElement('button'); d.type = 'button'; d.textContent = eylem.yazi; d.onclick = () => { k.hidden = true; eylem.is(); }; k.append(d); }
+    bildirimSure = setTimeout(() => { k.hidden = true; }, eylem ? 6000 : 4200);
   }
   function hataMetni(e) {
     if (e && e.kullaniciya) return e.message;
@@ -132,21 +134,39 @@
     } catch (e) { if (e && e.kullaniciya && /şifreli/.test(e.message)) b.sifreli = true; b.hata = hataMetni(e); }
   }
 
-  async function ekle(ad, veri, tur, tip) {
+  // resimler: [{ veri, tip }] verilirse belge, sayfa sayfa resimlerden oluşan tek bir demettir.
+  async function ekle(ad, veri, tur, tip, resimler) {
     const b = { kimlik: Date.now() + '-' + (++sayac), ad, tur, boyut: veri.length, tarih: Date.now(), blob: new Blob([veri], { type: tip || BD.MIME[tur] || 'application/octet-stream' }) };
-    await onizleme(b, veri);
+    if (resimler) {
+      b.tur = 'demet'; b.boyut = resimler.reduce((s, r) => s + r.veri.length, 0); b.bloblar = resimler.map(r => new Blob([r.veri], { type: r.tip }));
+      const g = { ad, tur: 'resim' }; await onizleme(g, veri); Object.assign(b, { resim: g.resim, en: g.en, boy: g.boy, hata: g.hata, sayfa: resimler.length });
+    } else await onizleme(b, veri);
     belgeler.unshift(b); secili = b;
     await yaz(b);
     return b;
   }
-  const veriAl = async b => ({ ad: b.ad, tur: b.tur, veri: new Uint8Array(await b.blob.arrayBuffer()) });
-  async function sil(b) {
-    const i = belgeler.indexOf(b); if (i < 0) return;
+  const baytlar = async x => new Uint8Array(await x.arrayBuffer());
+  async function veriAl(b) {
+    if (b.tur !== 'demet') return { ad: b.ad, tur: b.tur, veri: await baytlar(b.blob) };
+    // Resim demeti başka işlemlere tek PDF olarak girer.
+    const l = []; for (const x of b.bloblar) l.push({ ad: b.ad, tur: 'resim', veri: await baytlar(x) });
+    return { ad: b.ad, tur: 'pdf', veri: (await BD.birlestir(l)).veri };
+  }
+  // Paylaşılacak dosyalar: demette her sayfa ayrı dosyadır.
+  const dosyalari = b => (b.tur !== 'demet' ? [{ ad: b.ad, blob: b.blob }]
+    : b.bloblar.map((x, i) => ({ ad: adsiz(b.ad) + '-' + String(i + 1).padStart(String(b.bloblar.length).length, '0') + b.ad.match(/\.[a-z0-9]+$/i)[0], blob: x })));
+
+  const kalici = b => { if (db && !belgeler.includes(b)) islem('readwrite', s => s.delete(b.kimlik)).catch(() => {}); };
+  // Belgeyi listeden çıkarır; cihazdaki kaydı, geri alma süresi dolunca silinir. Geri koyan işlevi döndürür.
+  function cikar(b, sure) {
+    const i = belgeler.indexOf(b); if (i < 0) return () => {};
     belgeler.splice(i, 1);
     if (secili === b) secili = belgeler[Math.min(i, belgeler.length - 1)] || null;
-    if (db) { try { await islem('readwrite', s => s.delete(b.kimlik)); } catch (e) { /* önemsiz */ } }
     sergiCiz();
+    const z = setTimeout(() => kalici(b), sure || 0);
+    return () => { if (belgeler.includes(b)) return; clearTimeout(z); belgeler.splice(Math.min(i, belgeler.length), 0, b); secili = b; yaz(b); sergiCiz(); };
   }
+  const sil = b => { cikar(b); };
 
   /* ---------- Dosya seçme ---------- */
 
@@ -198,12 +218,13 @@
 
   const sergi = $('sergi');
   let suzgec = '';
+  let yeni = { b: null, yazi: '' };   // az önce üretilen belge: açılışta parlayarak gösterilir
   const gorunen = () => { const a = suzgec.toLocaleLowerCase('tr'); return a ? belgeler.filter(b => b.ad.toLocaleLowerCase('tr').includes(a)) : belgeler; };
 
   function sergiCiz() {
     const l = gorunen();
     if (!l.includes(secili)) secili = l[0] || null;
-    sergi.innerHTML = l.length ? l.map(b => `<button type="button" class="belge" data-k="${b.kimlik}" aria-label="${kacis(b.ad)}">${b.resim ? `<img src="${b.resim}" alt="" draggable="false">` : ikon('dosya')}</button>`).join('')
+    sergi.innerHTML = l.length ? l.map(b => `<button type="button" class="belge" data-k="${b.kimlik}" aria-label="${kacis(b.ad)}"${b === yeni.b ? ' data-yeni' : ''}>${b.resim ? `<img src="${b.resim}" alt="" draggable="false">` : ikon('dosya')}</button>`).join('')
       : `<button type="button" class="belge bos secili" data-k="">${ikon('dosya')}</button>`;
     kunyeYaz();
     const d = secili && sergi.querySelector(`[data-k="${secili.kimlik}"]`);
@@ -214,7 +235,7 @@
   function kunyeYaz() {
     if (!secili) { $('kAd').textContent = suzgec ? 'Bulunamadı' : 'Belge yok'; $('kBilgi').textContent = suzgec ? '' : 'Word, PDF, UDF, TIFF, JPEG'; return; }
     $('kAd').textContent = adsiz(secili.ad);
-    $('kBilgi').textContent = [turYaz(secili), secili.sayfa ? secili.sayfa + ' sayfa' : '', secili.boyut >= 1048576 ? boyutYaz(secili.boyut) : '', gunYaz(secili.tarih)].filter(Boolean).join(', ');
+    $('kBilgi').textContent = [turYaz(secili), secili.sayfa ? secili.sayfa + ' sayfa' : '', secili.boyut >= 1048576 ? boyutYaz(secili.boyut) : '', secili === yeni.b ? yeni.yazi : gunYaz(secili.tarih)].filter(Boolean).join(', ');
   }
   let kaydirma = 0;
   sergi.addEventListener('scroll', () => {
@@ -226,13 +247,45 @@
       if (b && b !== secili) { secili = b; kunyeYaz(); isaretle(); }
     });
   }, { passive: true });
+  /* Yukarı fırlatınca belge kapanır. Yatay kaydırma tarayıcıda kalır (touch-action: pan-x). */
+  let at = null, atildi = 0;
+  sergi.addEventListener('pointerdown', e => {
+    const d = e.target.closest('.belge'); if (!d || !d.dataset.k || at || e.button > 0) return;
+    at = { id: e.pointerId, d, x: e.clientX, y: e.clientY, dy: 0, iz: [[e.timeStamp, e.clientY]], tut: false };
+  });
+  window.addEventListener('pointermove', e => {
+    if (!at || e.pointerId !== at.id) return;
+    const dx = e.clientX - at.x, dy = e.clientY - at.y;
+    if (!at.tut) {
+      if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy)) { at = null; return; }
+      if (dy > -10 || Math.abs(dy) < Math.abs(dx) * 1.2) return;
+      at.tut = true; at.d.classList.add('atiliyor'); try { at.d.setPointerCapture(e.pointerId); } catch (h) { /* gerekmez */ }
+    }
+    at.dy = dy < 0 ? dy : dy * 0.15; at.iz.push([e.timeStamp, e.clientY]); if (at.iz.length > 6) at.iz.shift();
+    at.d.style.transform = `translateY(${at.dy}px) scale(${1 + Math.max(-0.12, at.dy / 2600)})`;
+    at.d.style.opacity = String(Math.max(0.25, 0.9 + at.dy / 620));
+  });
+  const atBitir = e => {
+    if (!at || e.pointerId !== at.id) return;
+    const a = at; at = null; if (!a.tut) return;
+    atildi = Date.now();
+    const [t0, y0] = a.iz[0], [t1, y1] = a.iz[a.iz.length - 1], hiz = (y1 - y0) / Math.max(1, t1 - t0);
+    a.d.classList.remove('atiliyor');
+    if (e.type === 'pointercancel' || !(a.dy < -130 || (a.dy < -35 && hiz < -0.45))) { a.d.style.transform = a.d.style.opacity = ''; return; }
+    a.d.style.transform = `translateY(${-innerHeight}px) scale(.8)`; a.d.style.opacity = '0';
+    const b = belgeler.find(x => x.kimlik === a.d.dataset.k);
+    setTimeout(() => { if (!b) return; const geri = cikar(b, 6500); bildir('Belge kapatıldı', { yazi: 'Geri al', is: geri }); }, 230);
+  };
+  window.addEventListener('pointerup', atBitir); window.addEventListener('pointercancel', atBitir);
   sergi.addEventListener('click', e => {
+    if (Date.now() - atildi < 350) return;
     const d = e.target.closest('.belge'); if (!d) return;
     if (!d.dataset.k) { dosyaIste(); return; }
     if (secili && d.dataset.k === secili.kimlik) gosterAc(secili);
     else d.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
   });
   sergi.addEventListener('keydown', e => {
+    if (e.key === 'Delete' && secili) { const geri = cikar(secili, 6500); bildir('Belge kapatıldı', { yazi: 'Geri al', is: geri }); return; }
     const y = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (!y) return;
     e.preventDefault(); const l = gorunen(), b = l[l.indexOf(secili) + y];
     if (b) sergi.querySelector(`[data-k="${b.kimlik}"]`).scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
@@ -243,7 +296,7 @@
     const yap = b => { if (b.hata) bildir(b.hata); else is(b); };
     if (secili) yap(secili); else dosyaIste(g => yap(g[g.length - 1]));
   };
-  const paylasBelge = b => paylas([{ ad: b.ad, blob: b.blob }]);
+  const paylasBelge = b => paylas(dosyalari(b));
   $('gSec').addEventListener('click', () => dosyaIste());
   $('gKirp').addEventListener('click', belgeyle(b => UY.kirpAc(b)));
   $('gDonustur').addEventListener('click', belgeyle(b => donusturAc(b)));
@@ -292,7 +345,7 @@
       imza: () => { try { localStorage.removeItem(IMZA); } catch (e) { /* yok */ } bildir('Saklanan imza silindi.'); },
       hepsi: () => { setTimeout(async () => {
         if (!await sor('Bütün belgeler silinsin mi?', belgeler.length + ' belge uygulamadan silinir. Dosyalar’a kaydetmediğiniz sonuçlar geri gelmez.', 'Hepsini sil', 1)) return;
-        belgeler = []; secili = null;
+        belgeler = []; secili = null; yeni.b = null;
         if (db) { try { await islem('readwrite', s => s.clear()); } catch (e) { /* önemsiz */ } }
         sergiCiz();
       }, 0); },
@@ -302,16 +355,22 @@
   /* ---------- Sonuç ---------- */
 
   // Üretilen dosyayı listeye ekler, açılışa döner ve paylaşma penceresini açar.
-  async function sonuc(baslik, ad, r, not) {
-    const b = await ekle(ad, r.veri, r.uz === '.jpg' || r.uz === '.png' ? 'resim' : r.uz === '.tif' ? 'tiff' : r.uz.slice(1), r.tip);
+  // eski: yerini yeni belgeye bırakan belge (saklanmayacaksa).
+  async function sonuc(baslik, ad, r, not, eski) {
+    const b = await ekle(ad, r.veri, r.uz === '.jpg' || r.uz === '.png' ? 'resim' : r.uz === '.tif' ? 'tiff' : r.uz.slice(1), r.tip, r.resimler);
+    yeni = { b, yazi: 'şimdi ' + baslik.toLocaleLowerCase('tr') };
     suzgec = ''; aramaAc(false);
-    git('giris'); sergiCiz();
-    sonucPano(baslik, b.ad + ' · ' + boyutYaz(b.boyut), [{ ad: b.ad, blob: b.blob }], not);
+    let geri = null;
+    if (eski) { geri = cikar(eski, 36e5); pano.addEventListener('close', () => setTimeout(() => kalici(eski), 1500), { once: true }); }
+    secili = b; git('giris'); sergiCiz();
+    sonucPano(baslik, b, (eski ? turYaz(eski) + ' → ' : '') + turYaz(b) + ', ' + (b.sayfa || 1) + ' sayfa, ' + boyutYaz(b.boyut), not, geri && { yazi: 'Aslını geri getir', is: () => { geri(); secili = b; sergiCiz(); bildir('Belgenin aslı listeye geri kondu.'); } });
     return b;
   }
-  function sonucPano(baslik, satir, dosyalar, not, ek) {
-    panoAc(baslik, `<div class="pano-metin"><p>${kacis(satir)}</p>${not ? `<p>${kacis(not)}</p>` : ''}</div><div class="pano-dugmeler">${ek ? `<button type="button" class="cam genis" data-is="ek">${kacis(ek.yazi)}</button>` : ''}<div class="pano-iki"><button type="button" class="cam genis" data-is="paylas">${ikon('paylas')}Paylaş</button><button type="button" class="cam genis" data-is="kapat">Tamam</button></div></div>`,
-      { paylas: () => { paylas(dosyalar); return false; }, ek: () => { setTimeout(ek.is, 0); } });
+  function sonucPano(baslik, b, satir, not, ek) {
+    panoAc(baslik, `<div class="sonuc"><div class="sonuc-belge">${b.resim ? `<img src="${b.resim}" alt="">` : ikon('dosya')}<b class="etiket" data-b="${altTur(b)}">${turYaz(b)}</b></div><b class="sonuc-ad">${kacis(b.ad)}</b><span>${kacis(satir)}</span></div>` +
+      (not ? `<div class="pano-metin"><p>${kacis(not)}</p></div>` : '') +
+      `<div class="pano-dugmeler"><button type="button" class="cam genis ana" data-is="paylas">${ikon('paylas')}Paylaş</button>${ek ? `<button type="button" class="cam genis" data-is="ek">${kacis(ek.yazi)}</button>` : ''}<button type="button" class="yalin" data-is="kapat">Tamam</button></div>`,
+      { paylas: () => { paylasBelge(b); return false; }, ek: () => { setTimeout(ek.is, 0); } });
   }
   // Aynı adda belge varsa sonuna sayı ekler.
   function bosAd(ad) {
@@ -428,7 +487,7 @@
   function donusturAc(b) {
     if (b !== D.b) D.goruntu = false;
     D.b = b; git('donustur');
-    $('dAd').textContent = adsiz(b.ad); $('dOnceEt').textContent = turYaz(b); $('dOnceEt').dataset.b = altTur(b); $('dSakla').checked = true;
+    $('dAd').textContent = adsiz(b.ad); $('dOnceEt').textContent = turYaz(b); $('dOnceEt').dataset.b = altTur(b); $('dSakla').checked = false;
     kartCiz($('dOnce'), b); kartCiz($('dSonra'), b);
     const l = ['jpg', 'udf', 'pdf', 'docx', 'tiff', 'png'].filter(h => (BD.HEDEFLER[b.tur] || []).includes(h) && h !== altTur(b));
     dTeker.kur(l.map(h => [h, BD.HEDEF_ADI[h]]), l.includes('pdf') ? 'pdf' : 'docx');
@@ -439,17 +498,11 @@
     { yazi: 'Boyutu küçült', ikon: 'kucult', is: () => kucultAc(b) }, { yazi: 'Belgeyi göster', ikon: 'goz', is: () => gosterAc(b) }]); });
   $('dBasla').addEventListener('click', async () => {
     const b = D.b, h = dTeker.deger, sakla = $('dSakla').checked;
-    const r = await calis('Dönüştürülüyor', async il => { const d = await veriAl(b); const x = await BD.cevir(d, h, { pdfMod: D.goruntu ? 'goruntu' : 'metin' }, il); x.imza = await imzaUyari(d); return x; });
+    const r = await calis('Dönüştürülüyor', async il => { const d = await veriAl(b); const x = d.tur === h ? { ad: BD.adDegistir(b.ad, '.pdf'), veri: d.veri, tip: BD.MIME.pdf, bilgi: '' } : await BD.cevir(d, h, { pdfMod: D.goruntu ? 'goruntu' : 'metin' }, il); x.imza = await imzaUyari(d); return x; });
     if (!r) return;
     const not = [r.bilgi, r.imza].filter(Boolean).join(' ');
-    if (r.dosyalar) {   // çok sayfalı belgeden ayrı ayrı resimler: listeye değil, doğrudan paylaşıma
-      const t = r.dosyalar.reduce((s, x) => s + x.veri.length, 0);
-      git('giris');
-      sonucPano('Dönüştürüldü', r.dosyalar.length + ' ayrı ' + BD.HEDEF_ADI[h] + ' · ' + boyutYaz(t), r.dosyalar.map(x => ({ ad: x.ad, blob: new Blob([x.veri], { type: x.tip }) })), 'Bu resimler listeye eklenmez. Paylaş’a dokunup Fotoğraflar’a ya da Dosyalar’a kaydedin.' + (not ? ' ' + not : ''));
-      return;
-    }
-    const y = await sonuc('Dönüştürüldü', bosAd(r.ad), { veri: r.veri, uz: BD.UZANTI[h], tip: r.tip }, not);
-    if (!sakla) { await sil(b); secili = y; sergiCiz(); }
+    const uz = BD.UZANTI[h], ad = r.ad || BD.adDegistir(b.ad, uz);
+    await sonuc('Dönüştürüldü', bosAd(ad), { veri: r.dosyalar ? r.dosyalar[0].veri : r.veri, uz, tip: r.tip, resimler: r.dosyalar }, not, sakla ? null : b);
   });
 
   /* ====================== BOYUTU KÜÇÜLT ====================== */
@@ -473,13 +526,13 @@
     const daha = r.goruntuOlur && { yazi: 'Sayfaları görüntüye çevirip küçült', is: () => kucult(b, hedef, true, sakla) };
     const kazandi = r.veri.length < b.boyut * 0.98;
     if (!kazandi) {
-      sonucPano('Küçültülemedi', 'Belge zaten sıkışık; içinde küçültülecek resim bulunamadı.', [{ ad: b.ad, blob: b.blob }], daha ? 'Sayfaları görüntüye çevirmek küçültebilir; ancak yazılar seçilemez ve aranamaz olur.' : '', daha);
+      sonucPano('Küçültülemedi', b, turYaz(b) + ', ' + boyutYaz(b.boyut), 'Belge zaten sıkışık; içinde küçültülecek resim bulunamadı.' + (daha ? ' ' : '') + (daha ? 'Sayfaları görüntüye çevirmek küçültebilir; ancak yazılar seçilemez ve aranamaz olur.' : ''), daha);
       return;
     }
     const n = [r.tuttu ? '' : 'Seçtiğiniz boyuta inilemedi; ulaşılabilen en küçük hali bu.', daha ? 'Sayfalar görüntüye çevrilirse daha da küçülebilir; ancak yazılar seçilemez ve aranamaz olur.' : '', goruntu ? 'Sayfalar görüntüye çevrildi; yazılar seçilemez.' : '', r.imza].filter(Boolean).join(' ');
     const y = await sonuc('Küçültüldü', bosAd(adsiz(b.ad).replace(/-kucuk( \d+)?$/, '') + '-kucuk' + r.uz), r, '');
     if (!sakla && !daha) { await sil(b); secili = y; sergiCiz(); }
-    sonucPano('Küçültüldü', yaz_, [{ ad: y.ad, blob: y.blob }], n, daha);
+    sonucPano('Küçültüldü', y, yaz_, n, daha);
   }
   $('cBasla').addEventListener('click', () => kucult(C.b, +cTeker.deger, false, $('cSakla').checked));
 

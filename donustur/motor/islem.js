@@ -11,6 +11,7 @@
   const HEPSI = ['pdf', 'docx', 'udf', 'jpg', 'tiff', 'png'];
   BD.HEDEFLER = { txt: HEPSI, resim: HEPSI };
   for (const t of ['docx', 'udf', 'pdf', 'tiff']) BD.HEDEFLER[t] = HEPSI.filter(h => h !== t);
+  BD.HEDEFLER.demet = HEPSI;   // demet: bir belgenin sayfalarından oluşan resim takımı
   BD.HEDEF_ADI = { pdf: 'PDF', docx: 'DOCX', udf: 'UDF', jpg: 'JPEG', png: 'PNG', tiff: 'TIFF' };
 
   BD.dosyaHazirla = async function (dosya) {

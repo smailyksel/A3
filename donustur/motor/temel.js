@@ -119,7 +119,7 @@
     return null;
   };
 
-  // 'docx' | 'udf' | 'pdf' | 'resim' | 'doc' | null
+  // 'docx' | 'udf' | 'pdf' | 'resim' | 'tiff' | 'txt' | 'doc' | null
   BD.turBul = async (bayt, ad) => {
     const uz = (String(ad || '').match(/\.([a-z0-9]+)$/i) || [])[1];
     const uzanti = uz ? uz.toLowerCase() : '';
@@ -138,18 +138,20 @@
     }
     if (bas(bayt, 0xD0, 0xCF, 0x11, 0xE0)) return 'doc';
     const r = BD.resimTipi(bayt);
-    if (r && r !== 'tiff') return 'resim';
+    if (r === 'tiff') return 'tiff';
+    if (r) return 'resim';
     if (/^(jpe?g|png|webp|heic|heif|gif|bmp)$/.test(uzanti)) return 'resim';
+    if (uzanti === 'txt') return 'txt';
     return null;
   };
 
-  BD.TUR_ADI = { docx: 'Word', udf: 'UDF', pdf: 'PDF', resim: 'Resim' };
-  BD.UZANTI = { pdf: '.pdf', docx: '.docx', udf: '.udf', jpg: '.jpg', png: '.png' };
+  BD.TUR_ADI = { docx: 'Word', udf: 'UDF', pdf: 'PDF', resim: 'Resim', tiff: 'TIFF', txt: 'Metin' };
+  BD.UZANTI = { pdf: '.pdf', docx: '.docx', udf: '.udf', jpg: '.jpg', png: '.png', tiff: '.tif' };
   BD.MIME = {
     pdf: 'application/pdf',
     docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
     udf: 'application/octet-stream',
-    jpg: 'image/jpeg', png: 'image/png', zip: 'application/zip',
+    jpg: 'image/jpeg', png: 'image/png', tiff: 'image/tiff', zip: 'application/zip',
   };
   BD.adDegistir = (ad, uzanti) => (String(ad || 'belge').replace(/\.[a-z0-9]{1,5}$/i, '') || 'belge') + uzanti;
 

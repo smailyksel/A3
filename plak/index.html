@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Plak</title>
+<meta name="description" content="Dosyalar uygulamasındaki müziklerinizi dönen bir plakta çalın. Şarkılar yalnızca bu cihazda tutulur.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0a1230">
+<meta name="color-scheme" content="dark">
+<meta name="format-detection" content="telephone=no, date=no, address=no, email=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Plak">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preload" href="fonts/urbanist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="app.css?v=6">
+</head>
+<body data-durum="yukleniyor">
+<svg class="gizli-svg" aria-hidden="true" focusable="false">
+  <symbol id="i-cal" viewBox="0 0 24 24"><path d="M8 4.500l11.500 7.500L8 19.500z"/></symbol>
+  <symbol id="i-dur" viewBox="0 0 24 24"><path d="M7 5h3v14H7zM14 5h3v14h-3z"/></symbol>
+  <symbol id="i-ileri" viewBox="0 0 24 24"><path d="M5 6.500l7 5.500-7 5.500zM13 6.500l7 5.500-7 5.500z"/></symbol>
+  <symbol id="i-geri" viewBox="0 0 24 24"><path d="M19 6.500l-7 5.500 7 5.500zM11 6.500L4 12l7 5.500z"/></symbol>
+  <symbol id="i-liste" viewBox="0 0 24 24"><path class="cizgi" d="M4 7h16M4 12h16M4 17h10"/></symbol>
+  <symbol id="i-kalp" viewBox="0 0 24 24"><path class="ici" d="M12 20S4 15 4 9.2A4.2 4.2 0 0 1 12 7a4.2 4.2 0 0 1 8 2.2C20 15 12 20 12 20z"/></symbol>
+  <symbol id="i-arti" viewBox="0 0 24 24"><path class="cizgi" d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-kapat" viewBox="0 0 24 24"><path class="cizgi" d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-karistir" viewBox="0 0 24 24"><path class="cizgi" d="M3 7h3.500c5 0 5.500 10 10.500 10h3M3 17h3.500c1.800 0 3-1.300 4-3M13 10c1-1.700 2.200-3 4-3h3M17.500 4.500L20 7l-2.500 2.500M17.500 14.500L20 17l-2.500 2.500"/></symbol>
+</svg>
+
+<main>
+  <h1 class="gizli">Plak</h1>
+  <div class="isik" aria-hidden="true"></div>
+  <div class="cam halka" aria-hidden="true"></div>
+  <div class="sahne" id="sahne" aria-hidden="true"></div>
+  <input class="gizli" type="range" id="cubuk" min="0" max="1000" value="0" step="1" aria-label="Şarkıda ilerle">
+  <svg class="yay" viewBox="0 0 360 360" aria-hidden="true"><circle id="yay" cx="180" cy="180" r="168" pathLength="100"/></svg>
+
+  <button class="cam dugme" id="listeAc" type="button" aria-label="Plaklarım"><svg><use href="#i-liste"/></svg></button>
+
+  <div class="tuslar dolu">
+    <button class="cam dugme" id="geri" type="button" aria-label="Önceki şarkı"><svg><use href="#i-geri"/></svg></button>
+    <button class="cam dugme ana" id="cal" type="button" aria-label="Çal"><svg><use id="calSimge" href="#i-cal"/></svg></button>
+    <button class="cam dugme" id="ileri" type="button" aria-label="Sonraki şarkı"><svg><use href="#i-ileri"/></svg></button>
+  </div>
+
+  <section class="panel" aria-label="Çalan şarkı">
+    <div class="yazi dolu"><div aria-live="polite"><h2 id="ad"></h2><p id="kim"></p></div><p class="sure"><span id="gecen">0:00</span> / <span id="toplam">0:00</span></p></div>
+    <button class="cam dugme dolu" id="begen" type="button" aria-label="Beğen" aria-pressed="false"><svg><use href="#i-kalp"/></svg></button>
+    <div class="yazi bos"><h2>Plağa müzik koy</h2><p>Dosyalar uygulamasından bir ya da birden çok şarkı seç. Şarkılar yalnızca bu cihazda saklanır.</p></div>
+    <button class="cam dugme genis bos" type="button" data-ekle><svg><use href="#i-arti"/></svg>Dosyalardan müzik seç</button>
+    <p class="surum bos" data-bilgi></p>
+  </section>
+  <noscript><p>Bu uygulamanın çalışması için tarayıcıda JavaScript açık olmalıdır.</p></noscript>
+</main>
+
+<dialog class="pencere" id="pencere" aria-labelledby="listeBaslik">
+  <div class="pencere-ust">
+    <h2 id="listeBaslik">Plaklarım</h2>
+    <button class="cam dugme" id="begenilenler" type="button" aria-label="Yalnızca beğendiklerimi göster" aria-pressed="false"><svg><use href="#i-kalp"/></svg></button>
+    <button class="cam dugme" id="karistir" type="button" aria-label="Karışık çal" aria-pressed="false"><svg><use href="#i-karistir"/></svg></button>
+    <button class="cam dugme" id="listeKapat" type="button" aria-label="Kapat"><svg><use href="#i-kapat"/></svg></button>
+  </div>
+  <ul id="liste"></ul>
+  <button class="cam dugme genis" type="button" data-ekle><svg><use href="#i-arti"/></svg>Dosyalardan müzik ekle</button>
+  <p class="surum" data-bilgi></p>
+</dialog>
+
+<input type="file" id="sec" multiple hidden>
+<div class="bildirim cam" id="bildirim" role="status" aria-live="polite" popover="manual"><span></span><button type="button" hidden>Geri al</button></div>
+<script src="etiket.js?v=6"></script>
+<script src="app.js?v=6"></script>
+</body>
+</html>

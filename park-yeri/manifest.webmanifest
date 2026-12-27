@@ -1,14 +1,14 @@
 {
   "name": "Park Yeri",
   "short_name": "Park Yeri",
-  "description": "Aracı bıraktığınız yeri tek dokunuşla kaydedin. Konum, fotoğraf ve not yalnızca bu cihazda tutulur.",
+  "description": "Aracı bıraktığınız yeri kaydedin, dönüşte yönünü ve uzaklığını görün. Kayıtlar yalnızca bu cihazda tutulur.",
   "lang": "tr",
   "dir": "ltr",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0d0e11",
-  "theme_color": "#0d0e11",
+  "background_color": "#04141d",
+  "theme_color": "#04141d",
   "categories": ["navigation", "utilities"],
   "icons": [
     { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
